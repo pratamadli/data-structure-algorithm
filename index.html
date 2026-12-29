@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ruang DSA</title>
+    <link rel="icon" href="./logo.svg">
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <button id="backdrop" aria-label="Tutup navigasi" hidden></button>
+    <aside id="sidebar" aria-label="Navigasi materi">
+      <div class="brand">
+        <img src="./logo.svg" width="36" height="36" alt="">
+        <strong>Ruang<span>DSA</span></strong>
+        <button class="icon mobile" data-icon="X" aria-label="Tutup menu" id="close"></button>
+      </div>
+      <div id="progress">
+        <div>Progres belajar <span id="count"></span></div>
+        <progress aria-label="Bab selesai" value="0"></progress>
+      </div>
+      <label class="search">
+        <i data-icon="Search"></i>
+        <input type="search" id="search" placeholder="Cari materi..." aria-label="Cari materi">
+        <kbd>/</kbd>
+      </label>
+      <h2 class="eyebrow">Daftar bab</h2>
+      <nav id="chapters" aria-label="Daftar bab"></nav>
+      <a class="guide" href="#panduan"><i data-icon="Compass"></i>Panduan belajar</a>
+    </aside>
+    <div id="workspace">
+      <header>
+        <button class="icon" data-icon="PanelLeft" id="toggle" aria-label="Buka atau tutup menu" aria-controls="sidebar"></button>
+        <div class="crumb"><span>Materi</span><i data-icon="ChevronRight"></i><strong id="crumb"></strong></div>
+        <div class="tools">
+          <button class="icon" data-icon="Moon" id="theme" aria-label="Mode gelap"></button>
+          <button id="contents" aria-expanded="false" aria-controls="outline"><i data-icon="List"></i>Isi bab</button>
+          <div id="outline" hidden></div>
+          <button class="finish" id="top-finish"></button>
+        </div>
+      </header>
+      <main tabindex="-1">
+        <div id="meta"></div>
+        <div id="intro"></div>
+        <section id="simulation" aria-label="Simulasi interaktif" hidden></section>
+        <article></article>
+        <div id="actions"><button class="finish"></button></div>
+        <nav id="pages" aria-label="Pindah bab"></nav>
+      </main>
+    </div>
+  </body>
+</html>
