@@ -18,6 +18,8 @@ D               |----|
 
 Mengambil A memberi satu rapat. Mengambil B, C, D memberi tiga. Untuk masalah **activity selection**, urutkan berdasarkan **waktu selesai paling awal**, lalu ambil rapat berikutnya yang bisa mulai setelah ruangan tersedia.
 
+<div data-code-group>
+
 ```python
 rapat = [("A", 9, 13), ("B", 9, 10), ("C", 10, 11), ("D", 11, 12)]
 terpilih = []
@@ -29,7 +31,38 @@ for nama, mulai, selesai in sorted(rapat, key=lambda r: r[2]):
 print(terpilih)  # ['B', 'C', 'D']
 ```
 
-Kita memakai interval `[mulai, selesai)`. Pukul 10 sudah bebas untuk C. Jika perlu 15 menit membersihkan ruangan, tambahkan waktu itu saat menghitung kapan ruang tersedia. Sorting O(n log n), lalu satu lintasan O(n).
+```javascript
+const rapat = [["A", 9, 13], ["B", 9, 10], ["C", 10, 11], ["D", 11, 12]];
+const terpilih = [];
+let tersedia = 0;
+for (const [nama, mulai, selesai] of [...rapat].sort((a, b) => a[2] - b[2])) {
+  if (mulai >= tersedia) {
+    terpilih.push(nama);
+    tersedia = selesai;
+  }
+}
+console.log(terpilih); // ["B", "C", "D"]
+```
+
+```typescript
+type Rapat = [nama: string, mulai: number, selesai: number];
+const rapat: Rapat[] = [["A", 9, 13], ["B", 9, 10], ["C", 10, 11], ["D", 11, 12]];
+const terpilih: string[] = [];
+let tersedia = 0;
+for (const [nama, mulai, selesai] of [...rapat].sort((a, b) => a[2] - b[2])) {
+  if (mulai >= tersedia) {
+    terpilih.push(nama);
+    tersedia = selesai;
+  }
+}
+console.log(terpilih); // ["B", "C", "D"]
+```
+
+</div>
+
+Kita memakai interval `[mulai, selesai)` dengan `0 ≤ mulai < selesai` pada hari yang sama. Pukul 10 sudah bebas untuk C. Jika perlu 15 menit membersihkan ruangan, tambahkan waktu itu saat menghitung kapan ruang tersedia.
+
+`sorted` di Python menghasilkan daftar baru. Di JavaScript dan TypeScript, `sort` mengubah array, jadi urutkan salinan `[...rapat]`. Pembanding `a[2] - b[2]` membandingkan jam selesai sebagai angka. Dengan asumsi sorting O(n log n), tinggal satu lintasan O(n) setelahnya. Salinan dan daftar hasil membutuhkan ruang O(n).
 
 ### 12.2 Kenapa ini bukan sekadar tebakan?
 
@@ -52,9 +85,12 @@ Tiga kalender anggota tim penuh dengan undangan. Untuk mencari waktu kosong bers
 
 Untuk menampilkan kapan ruangan terpakai, kita tidak menolak rapat apa pun. Gabungkan rentang waktu yang bertumpuk. Sekarang urutkan berdasarkan **mulai**, bukan selesai.
 
+<div data-code-group>
+
 ```python
+sesi = [(9, 11), (10, 12), (14, 15), (9, 10)]
 sibuk = []
-for awal, akhir in sorted([(9, 11), (10, 12), (14, 15), (9, 10)]):
+for awal, akhir in sorted(sesi):
     if not sibuk or awal > sibuk[-1][1]:
         sibuk.append([awal, akhir])
     else:
@@ -62,7 +98,40 @@ for awal, akhir in sorted([(9, 11), (10, 12), (14, 15), (9, 10)]):
 print(sibuk)  # [[9, 12], [14, 15]]
 ```
 
-`max` mencegah rapat pendek yang seluruhnya di dalam rapat panjang memendekkan jam sibuk. Rentang bersentuhan juga digabung karena tidak menyisakan waktu kosong.
+```javascript
+const sesi = [[9, 11], [10, 12], [14, 15], [9, 10]];
+const sibuk = [];
+const urut = [...sesi].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+for (const [awal, akhir] of urut) {
+  const terakhir = sibuk[sibuk.length - 1];
+  if (!terakhir || awal > terakhir[1]) {
+    sibuk.push([awal, akhir]);
+  } else {
+    terakhir[1] = Math.max(terakhir[1], akhir);
+  }
+}
+console.log(sibuk); // [[9, 12], [14, 15]]
+```
+
+```typescript
+type Rentang = [awal: number, akhir: number];
+const sesi: Rentang[] = [[9, 11], [10, 12], [14, 15], [9, 10]];
+const sibuk: Rentang[] = [];
+const urut = [...sesi].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+for (const [awal, akhir] of urut) {
+  const terakhir = sibuk[sibuk.length - 1];
+  if (!terakhir || awal > terakhir[1]) {
+    sibuk.push([awal, akhir]);
+  } else {
+    terakhir[1] = Math.max(terakhir[1], akhir);
+  }
+}
+console.log(sibuk); // [[9, 12], [14, 15]]
+```
+
+</div>
+
+Kalau jam mulai sama, bandingkan jam akhir. Python sudah mengurutkan pasangan seperti itu; di JavaScript dan TypeScript bagian setelah `||` dipakai jika selisih pertama nol. `max` atau `Math.max` mencegah rapat pendek yang seluruhnya di dalam rapat panjang memendekkan jam sibuk. Rentang bersentuhan juga digabung karena tidak menyisakan waktu kosong. Seperti di sesi pertama, waktu O(n log n) didominasi pengurutan dan ruang untuk salinan serta hasil O(n).
 
 ### 12.4 Mencari celah setelah penggabungan
 
@@ -75,10 +144,13 @@ Waktu kosong                    12 ── 14
 
 Jam kerja 09–17. Mulai penunjuk di 09. Lewati rentang sibuk sampai 12. Awal rentang berikutnya 14, jadi catat celah 12–14. Lanjutkan dari 15 dan jangan lupa celah terakhir hingga 17. Waktu kosong total empat jam.
 
+<div data-code-group>
+
 ```python
+sibuk = [(9, 12), (14, 15)]
 penunjuk = 9
 kosong = []
-for mulai, akhir in [(9, 12), (14, 15)]:
+for mulai, akhir in sibuk:
     if penunjuk < mulai:
         kosong.append((penunjuk, mulai))
     penunjuk = akhir
@@ -87,7 +159,34 @@ if penunjuk < 17:
 print(kosong)  # [(12, 14), (15, 17)]
 ```
 
-Contoh menerima rentang yang sudah digabung, terurut, dan dibatasi jam kerja. Di aplikasi nyata, samakan zona waktu lebih dulu.
+```javascript
+const sibuk = [[9, 12], [14, 15]];
+let penunjuk = 9;
+const kosong = [];
+for (const [mulai, akhir] of sibuk) {
+  if (penunjuk < mulai) kosong.push([penunjuk, mulai]);
+  penunjuk = akhir;
+}
+if (penunjuk < 17) kosong.push([penunjuk, 17]);
+console.log(kosong); // [[12, 14], [15, 17]]
+```
+
+```typescript
+type Rentang = [mulai: number, akhir: number];
+const sibuk: Rentang[] = [[9, 12], [14, 15]];
+let penunjuk = 9;
+const kosong: Rentang[] = [];
+for (const [mulai, akhir] of sibuk) {
+  if (penunjuk < mulai) kosong.push([penunjuk, mulai]);
+  penunjuk = akhir;
+}
+if (penunjuk < 17) kosong.push([penunjuk, 17]);
+console.log(kosong); // [[12, 14], [15, 17]]
+```
+
+</div>
+
+Contoh menerima rentang yang sudah digabung, terurut, dan dibatasi jam kerja. Di aplikasi nyata, samakan zona waktu lebih dulu. Satu lintasan atas k rentang butuh waktu O(k) dan ruang kerja O(1) di luar hasil. Kalau `sibuk` kosong, seluruh jam 09–17 tersedia. Kalau rapat memenuhi jam kerja, hasilnya `[]`.
 
 <details>
 <summary>Apakah gabungan jam sibuk juga menjawab berapa ruang rapat yang dibutuhkan?</summary>
@@ -103,6 +202,53 @@ Koper hanya muat tiga kilogram. Apakah selalu benar mengambil barang yang paling
 ### 12.5 Kapan boleh membagi barang?
 
 **Fractional knapsack.** Tas berkapasitas 3 kg. Kopi A senilai 60 ribu/kg tersedia 2 kg, B senilai 40 ribu/kg tersedia 3 kg. Ambil 2 kg A lalu 1 kg B, total 160 ribu. Setiap gram B yang bisa ditukar dengan A meningkatkan nilai. Ini benar jika barang boleh dibagi dan nilainya sebanding berat. Bukan untuk laptop utuh.
+
+Pilih **Curah** di simulasi. Kode menerima pasangan `(harga per kg dalam ribuan, stok dalam kg)` dengan harga dan stok positif. Kita sengaja menaruh B lebih dulu untuk melihat pengaruh pengurutan.
+
+<div data-code-group>
+
+```python
+kopi = [(40, 3), (60, 2)]
+sisa = 3
+nilai = 0
+for harga, stok in sorted(kopi, key=lambda item: item[0], reverse=True):
+    ambil = min(stok, sisa)
+    nilai += harga * ambil
+    sisa -= ambil
+    if sisa == 0:
+        break
+print(nilai)  # 160
+```
+
+```javascript
+const kopi = [[40, 3], [60, 2]];
+let sisa = 3;
+let nilai = 0;
+for (const [harga, stok] of [...kopi].sort((a, b) => b[0] - a[0])) {
+  const ambil = Math.min(stok, sisa);
+  nilai += harga * ambil;
+  sisa -= ambil;
+  if (sisa === 0) break;
+}
+console.log(nilai); // 160
+```
+
+```typescript
+const kopi: [harga: number, stok: number][] = [[40, 3], [60, 2]];
+let sisa = 3;
+let nilai = 0;
+for (const [harga, stok] of [...kopi].sort((a, b) => b[0] - a[0])) {
+  const ambil = Math.min(stok, sisa);
+  nilai += harga * ambil;
+  sisa -= ambil;
+  if (sisa === 0) break;
+}
+console.log(nilai); // 160
+```
+
+</div>
+
+Untuk n jenis kopi, mengurutkan salinan dengan pengurutan berbasis perbandingan yang efisien membutuhkan O(n log n) waktu dan O(n) ruang untuk salinan. Memilih takaran setelahnya cukup satu lintasan O(n). Coba ubah kapasitas menjadi 1,5 kg (`sisa = 1.5`): kita cukup mengambil sebagian A senilai 90 ribu.
 
 Kalau kopi A hanya dijual dalam kantong 2 kg dan B dalam kantong 3 kg, sisa satu kilogram tidak bisa dipakai. Coba turunkan harga A menjadi 50 ribu/kg. Aturan rasio memilih A senilai 100 ribu, padahal B utuh bernilai 120 ribu. Sekarang kita perlu membandingkan kombinasi barang utuh.
 

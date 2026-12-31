@@ -2,16 +2,12 @@ import '@fontsource-variable/dm-sans'
 import 'highlight.js/styles/github-dark.css'
 import './style.css'
 import { marked } from 'marked'
-import hljs from 'highlight.js/lib/core'
-import python from 'highlight.js/lib/languages/python'
-import javascript from 'highlight.js/lib/languages/javascript'
 import guide from './README.md?raw'
 import { icon } from './icons.js'
+import { formatCode } from './code.js'
 import { showSimulation } from './simulations.js'
 import { sessionsFor, sessionLink, showSessions, showLabs } from './basics.js'
 
-hljs.registerLanguage('python', python)
-hljs.registerLanguage('javascript', javascript)
 const $ = selector => document.querySelector(selector)
 const $$ = selector => document.querySelectorAll(selector)
 const chapters = [
@@ -126,27 +122,7 @@ function formatArticle() {
     table.replaceWith(box)
     box.append(table)
   })
-  $$('article pre code:not(.language-text)').forEach(code => {
-    const pre = code.parentElement
-    const bar = document.createElement('div')
-    bar.className = 'codebar'
-    const language = code.className.replace('language-', '')
-    bar.textContent = { python: 'Python', javascript: 'JavaScript', sh: 'Terminal' }[language]
-    if (hljs.getLanguage(language)) hljs.highlightElement(code)
-    const copy = document.createElement('button')
-    copy.innerHTML = `${icon('Copy')} Salin`
-    copy.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(code.textContent)
-        copy.innerHTML = `${icon('Check')} Tersalin`
-      } catch (error) {
-        copy.textContent = 'Gagal menyalin'
-        console.error(error)
-      }
-    }
-    bar.append(copy)
-    pre.before(bar)
-  })
+  formatCode($('article'))
   $$('article a').forEach(link => {
     const path = link.getAttribute('href')
     const target = lessons.find(lesson => lesson.path.endsWith('/' + path))
@@ -157,11 +133,11 @@ function formatArticle() {
 
 function render() {
   const route = location.hash.slice(1) || localStorage.getItem('dsa-last') || basics.id
-  const [id, part] = route.split('/')
+  const [id] = route.split('/')
   current = id === handbook.id ? handbook : lessons.find(item => item.id === id) ?? lessons[0]
   const index = lessons.indexOf(current)
   const { sessions } = current
-  const sessionIndex = sessions[Number(part) - 1] ? Number(part) - 1 : 0
+  const sessionIndex = Math.max(0, sessions.findIndex((_, i) => sessionLink(current.id, i) === `#${route}`))
   const session = sessions[sessionIndex]
   const md = session ? session.md : current.md
   if (current !== handbook) localStorage.setItem('dsa-last', sessionLink(current.id, sessionIndex).slice(1))
@@ -169,13 +145,18 @@ function render() {
   $('#contents').innerHTML = icon('List') + (session ? 'Isi sesi' : 'Isi bab')
   $('#actions').hidden = current === handbook || sessionIndex < sessions.length - 1
   document.title = `${session ? session.name + ' · ' : ''}${current.name} · Ruang DSA`
-  const minutes = Math.ceil(md.split(/\s+/).length / 140)
-  $('#meta').innerHTML = index < 0 ? '<b>Orientasi</b>' : `
-    <b>Bab ${current.number}</b><span>${icon('Clock3')}${minutes} menit baca</span>
-    <span title="Prioritas belajar">${icon('ChartNoAxesColumn')}${current.level}</span>`
   const start = md.indexOf('\n## ')
   $('#intro').innerHTML = marked.parse(md.slice(0, start))
   $('article').innerHTML = marked.parse(md.slice(start))
+  let words = md.split(/\s+/).length
+  // Count only the first example in each group, regardless of the selected tab.
+  $$('article [data-code-group] pre ~ pre').forEach(pre => {
+    words -= pre.textContent.trim().split(/\s+/).length + 2 // opening and closing fences
+  })
+  const minutes = Math.ceil(words / 140)
+  $('#meta').innerHTML = index < 0 ? '<b>Orientasi</b>' : `
+    <b>Bab ${current.number}</b><span>${icon('Clock3')}${minutes} menit baca</span>
+    <span title="Prioritas belajar">${icon('ChartNoAxesColumn')}${current.level}</span>`
   if (session) {
     showSessions($('#intro h1'), current, sessionIndex)
     showLabs($('article'))

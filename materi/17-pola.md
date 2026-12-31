@@ -20,6 +20,8 @@ Langkah 4              ↑   ↑        4 + 6 = 10, pas
 
 Taruh satu telunjuk di angka terkecil dan satu di terbesar. Kalau jumlahnya terlalu kecil, angka kiri bahkan tidak cukup saat dipasangkan dengan yang terbesar. Coret angka kiri. Jika terlalu besar, alasan sebaliknya berlaku untuk kanan. Ini bukti kenapa kita tidak melewatkan jawaban.
 
+<div data-code-group>
+
 ```python
 def ada_pasangan(harga, target):
     kiri, kanan = 0, len(harga) - 1
@@ -36,7 +38,41 @@ def ada_pasangan(harga, target):
 print(ada_pasangan([1, 3, 4, 6, 8], 10))  # True
 ```
 
-Setiap langkah memperpendek jarak satu posisi. Untuk data terurut, waktu O(n), ruang tambahan O(1). Pada daftar acak kamu bisa mengurutkan dahulu, atau simpan harga yang sudah terlihat dalam set lalu cari `target - harga` sebelum memasukkan harga sekarang. Set rata-rata O(n) waktu tetapi O(n) ruang.
+```javascript
+function adaPasangan(harga, target) {
+  let kiri = 0, kanan = harga.length - 1;
+  while (kiri < kanan) {
+    const total = harga[kiri] + harga[kanan];
+    if (total === target) return true;
+    if (total < target) kiri++;
+    else kanan--;
+  }
+  return false;
+}
+
+console.log(adaPasangan([1, 3, 4, 6, 8], 10)); // true
+```
+
+```typescript
+function adaPasangan(harga: number[], target: number): boolean {
+  let kiri = 0, kanan = harga.length - 1;
+  while (kiri < kanan) {
+    const total = harga[kiri] + harga[kanan];
+    if (total === target) return true;
+    if (total < target) kiri++;
+    else kanan--;
+  }
+  return false;
+}
+
+console.log(adaPasangan([1, 3, 4, 6, 8], 10)); // true
+```
+
+</div>
+
+Setiap langkah yang belum menemukan pasangan memperpendek jarak satu posisi. Untuk data terurut menaik, waktu O(n), ruang tambahan O(1). Daftar kosong atau satu barang langsung menghasilkan salah. Pakai harga dalam satuan bulat; di JavaScript dan TypeScript pastikan harga, target, dan jumlahnya masih bilangan bulat aman agar perbandingan tepat.
+
+Pada daftar acak kamu bisa mengurutkan dahulu, atau simpan harga yang sudah terlihat dalam [set](07-hashing.md) lalu cari `target - harga` sebelum memasukkan harga sekarang. Dengan set, waktu rata-rata O(n) tetapi ruang O(n).
 
 <details>
 <summary>Kenapa teknik ini bisa gagal pada [4, 8, 6, 1] dengan target 10?</summary>
@@ -47,11 +83,13 @@ Empat ditambah satu terlalu kecil, jadi teknik dua ujung mencoret empat. Padahal
 
 ## Sesi 2: Sorting
 
-Tiga pesanan memiliki prioritas berbeda. Dua pesanan yang prioritasnya sama harus dilayani sesuai waktu kedatangan. Bagaimana mengurutkan tanpa merusak urutan penting itu?
+Tiga pesanan datang berurutan, dua di antaranya punya prioritas sama. Angka prioritas lebih kecil dilayani lebih dulu. Bagaimana mengurutkan tanpa menukar dua pesanan yang prioritasnya sama?
 
 ### 17.3 Mempersiapkan data
 
-Mengurutkan seperti menyusun map menurut tanggal sebelum mengarsipkannya. Di Python, `sorted(data)` membuat daftar baru; `data.sort()` mengubah daftar asli. Untuk data tampilan yang juga dipakai komponen lain, pertimbangkan salinan supaya urutan asli tidak ikut berubah.
+Mengurutkan seperti menyusun map menurut tanggal sebelum mengarsipkannya. Di Python, `sorted(data)` membuat daftar baru; `data.sort()` mengubah daftar asli. Di JavaScript dan TypeScript, `sort()` juga mengubah array asal, jadi salin dulu dengan `[...pesanan]`.
+
+<div data-code-group>
 
 ```python
 pesanan = [("Rani", 2), ("Dio", 1), ("Eka", 2)]
@@ -59,13 +97,32 @@ print(sorted(pesanan, key=lambda p: p[1]))
 # [('Dio', 1), ('Rani', 2), ('Eka', 2)]
 ```
 
-Pengurutan Python **stabil**: dua nilai sama mempertahankan urutan relatifnya. Rani tetap sebelum Eka. Jika urutan asal dari API tak menentu, pakai kunci tambahan seperti `(prioritas, id)` agar halaman konsisten. Pastikan harga adalah angka, bukan teks: secara alfabetis `"100"` mendahului `"20"`.
+```javascript
+const pesanan = [["Rani", 2], ["Dio", 1], ["Eka", 2]];
+const urut = [...pesanan].sort((a, b) => a[1] - b[1]);
+console.log(urut); // [['Dio', 1], ['Rani', 2], ['Eka', 2]]
+```
+
+```typescript
+type Pesanan = [nama: string, prioritas: number];
+const pesanan: Pesanan[] = [["Rani", 2], ["Dio", 1], ["Eka", 2]];
+const urut = [...pesanan].sort((a, b) => a[1] - b[1]);
+console.log(urut); // [['Dio', 1], ['Rani', 2], ['Eka', 2]]
+```
+
+</div>
+
+Python menerima fungsi `key` untuk mengambil prioritas. Pembanding di JavaScript dan TypeScript mengembalikan angka negatif jika `a` harus lebih dulu, nol jika seri, positif jika `b` lebih dulu. Tanpa pembanding, `sort()` JavaScript membandingkan representasi teks, sehingga 100 mendahului 20.
+
+Pengurutan di sini **stabil**: dua kunci sama mempertahankan urutan relatifnya. Rani tetap sebelum Eka. Jika urutan asal dari API tak menentu, pakai kunci tambahan seperti `(prioritas, id)` agar halaman konsisten. Untuk perencanaan, anggarkan O(n log n) waktu untuk pengurutan berbasis perbandingan yang efisien dan O(n) ruang untuk salinan. JavaScript tidak menjamin algoritma atau kompleksitas tertentu untuk `sort()`.
 
 ### 17.4 Divide and conquer
 
 **Merge sort** membagi daftar menjadi dua hingga masing-masing tinggal satu elemen. Untuk menggabungkan `[1, 6]` dan `[3, 8]`, ambil kepala lebih kecil: 1, lalu 3, lalu 6, lalu sisa 8. Saat seri, ambil dari kiri agar stabil.
 
-Ada sekitar log₂ n tingkat pembagian. Di setiap tingkat, total elemen yang digabung n, sehingga waktunya O(n log n) dengan ruang bantu array O(n). Ide yang sama berguna saat menyatukan dua aliran log terurut. Berbeda dari DP, dua bagian ini bisa diselesaikan sendiri tanpa saling meminta hasil yang sama.
+Ada sekitar log₂ n tingkat pembagian. Di setiap tingkat, total elemen yang digabung paling banyak n, sehingga waktunya O(n log n) dengan ruang bantu array O(n). Berbeda dari [DP](13-dp.md), dua bagian ini bisa diselesaikan sendiri tanpa saling meminta hasil yang sama. Contoh ini hanya menjalankan tahap **menggabungkan** dua aliran log terurut.
+
+<div data-code-group>
 
 ```python
 from heapq import merge
@@ -76,7 +133,49 @@ for waktu, asal in merge(server_a, server_b, key=lambda catatan: catatan[0]):
     print(waktu, asal)  # 1 A, 3 B, 6 A, 8 B
 ```
 
-Setiap sumber sudah diurutkan menurut kunci yang sama. `merge` mengeluarkan hasil satu per satu tanpa perlu membuat daftar gabungan terlebih dahulu. Untuk dua aliran dengan panjang n dan m, jumlah pekerjaan O(n + m). Kalau salah satu sumber masih acak, menggabungkan seperti ini tidak menjamin urutan akhir benar.
+```javascript
+function* gabung(a, b) {
+  let i = 0, j = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i][0] <= b[j][0]) yield a[i++];
+    else yield b[j++];
+  }
+  while (i < a.length) yield a[i++];
+  while (j < b.length) yield b[j++];
+}
+
+const serverA = [[1, "A"], [6, "A"]];
+const serverB = [[3, "B"], [8, "B"]];
+for (const [waktu, asal] of gabung(serverA, serverB)) {
+  console.log(waktu, asal); // 1 A, 3 B, 6 A, 8 B
+}
+```
+
+```typescript
+type Catatan = [waktu: number, asal: string];
+
+function* gabung(a: Catatan[], b: Catatan[]): Generator<Catatan> {
+  let i = 0, j = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i][0] <= b[j][0]) yield a[i++];
+    else yield b[j++];
+  }
+  while (i < a.length) yield a[i++];
+  while (j < b.length) yield b[j++];
+}
+
+const serverA: Catatan[] = [[1, "A"], [6, "A"]];
+const serverB: Catatan[] = [[3, "B"], [8, "B"]];
+for (const [waktu, asal] of gabung(serverA, serverB)) {
+  console.log(waktu, asal); // 1 A, 3 B, 6 A, 8 B
+}
+```
+
+</div>
+
+`heapq.merge` di Python dan generator `function*` dengan `yield` mengeluarkan hasil satu per satu tanpa membuat daftar gabungan. Setelah satu sumber habis, keluarkan sisa sumber lain. Untuk dua aliran dengan panjang n dan m, waktunya O(n + m) dan ruang tambahan O(1). Kalau salah satu sumber masih acak, hasil akhir belum tentu terurut.
+
+Coba waktu B `[1, 8]` seperti di simulasi. Saat kedua catatan pertama sama-sama bernilai 1, A keluar dulu. Mengganti `<=` dengan `<` akan membuat B menang saat seri.
 
 <details>
 <summary>Urutan sudah stabil, mengapa pesanan masih meloncat saat pindah halaman?</summary>
@@ -101,9 +200,13 @@ Kamu perlu mencari potongan data, tetapi kata “cari” saja belum menentukan a
 
 Untuk jendela **berukuran berubah**, misalkan cari rentang terpendek dengan jumlah minimal 8 dari `[2, 3, 5]`. Perluas sampai 10, lalu buang 2 karena masih 8. Hasil `[3, 5]`. Strategi menyusut berdasarkan jumlah ini mengandalkan angka nonnegatif. Pada `[-3, 8]`, jumlah keseluruhan tidak mencapai 8 padahal `[8]` valid.
 
-**Meet in the middle:** untuk mencari subset berjumlah 10 dari `[2, 4, 5, 6]`, daftar jumlah kiri `{0,2,4,6}` dan kanan `{0,5,6,11}`. Untuk 4 di kiri, cari 6 di kanan. Dengan 40 barang, buat dua kelompok sekitar sejuta kemungkinan per sisi alih-alih sekitar satu triliun kombinasi penuh. Ruang untuk daftar perantara bisa besar.
+**Meet in the middle:** untuk mencari [subset](14-backtracking.md) berjumlah 10 dari `[2, 4, 5, 6]`, daftar jumlah kiri `{0,2,4,6}` dan kanan `{0,5,6,11}`. Untuk 4 di kiri, cari 6 di kanan. Dengan 40 barang, buat dua kelompok sekitar sejuta kemungkinan per sisi alih-alih sekitar satu triliun kombinasi penuh. Jika jumlah dibangun bertahap dan satu sisi disimpan dalam set untuk mencari pelengkap, waktu rata-rata dan ruang terburuk O(2^(n/2)). Mencoba setiap pasangan jumlah kiri dan kanan justru menghilangkan penghematan waktu itu.
 
 ### 17.6 Uji aturan geser dengan angka negatif
+
+Simulasi sengaja membiarkan `[-3, 8]` melewati algoritma untuk menunjukkan kegagalannya. Kode berikut menolak data seperti itu sebelum menggeser jendela.
+
+<div data-code-group>
 
 ```python
 def panjang_minimum(data, target):
@@ -123,7 +226,53 @@ print(panjang_minimum([2, 3, 5], 8))  # 2
 print(panjang_minimum([2, 3], 8))     # None
 ```
 
-Mengapa ada `while` di dalam `for` tetapi tetap linear? Kedua penunjuk hanya bergerak maju. Setiap angka masuk satu kali dan keluar paling banyak sekali. Berbeda dari jendela berukuran tetap di [bab 02](02-array.md), di sini lebarnya berubah mengikuti syarat jumlah.
+```javascript
+function panjangMinimum(data, target) {
+  if (target <= 0 || data.some(x => x < 0)) {
+    throw new RangeError("Butuh target positif dan data nonnegatif");
+  }
+  let kiri = 0, total = 0, terbaik = data.length + 1;
+  for (const [kanan, nilai] of data.entries()) {
+    total += nilai;
+    while (total >= target) {
+      terbaik = Math.min(terbaik, kanan - kiri + 1);
+      total -= data[kiri];
+      kiri++;
+    }
+  }
+  return terbaik > data.length ? null : terbaik;
+}
+
+console.log(panjangMinimum([2, 3, 5], 8)); // 2
+console.log(panjangMinimum([2, 3], 8));    // null
+```
+
+```typescript
+function panjangMinimum(data: number[], target: number): number | null {
+  if (target <= 0 || data.some(x => x < 0)) {
+    throw new RangeError("Butuh target positif dan data nonnegatif");
+  }
+  let kiri = 0, total = 0, terbaik = data.length + 1;
+  for (const [kanan, nilai] of data.entries()) {
+    total += nilai;
+    while (total >= target) {
+      terbaik = Math.min(terbaik, kanan - kiri + 1);
+      total -= data[kiri];
+      kiri++;
+    }
+  }
+  return terbaik > data.length ? null : terbaik;
+}
+
+console.log(panjangMinimum([2, 3, 5], 8)); // 2
+console.log(panjangMinimum([2, 3], 8));    // null
+```
+
+</div>
+
+Mengapa ada `while` di dalam `for` tetapi tetap linear? Kedua penunjuk hanya bergerak maju. Setiap angka masuk satu kali dan keluar paling banyak sekali. Termasuk pemeriksaan awal, waktu O(n) dan ruang tambahan O(1). Berbeda dari jendela berukuran tetap di [bab 02](02-array.md), di sini lebarnya berubah mengikuti syarat jumlah.
+
+Untuk data kosong atau ketika tidak ada rentang yang memenuhi syarat, hasilnya `None` di Python atau `null` di JavaScript dan TypeScript. Ini berbeda dari masukan yang melanggar kontrak, seperti target nol.
 
 <details>
 <summary>Dari [2, 4, 5, 6], bolehkah 4 dan 6 dipakai bersama untuk target 10?</summary>
@@ -138,11 +287,11 @@ Optimasi baru lolos satu contoh yang kamu buat sendiri. Sebelum mengganti kode p
 
 ### 17.7 Uji dengan pembanding
 
-Versi dua telunjuk hanya menerima daftar terurut. Uji ini sengaja memakai `combinations` sebagai pembanding yang tidak bergantung pada cara membuang kandidat. Jika optimasi keliru, `assert` menyebutkan data yang gagal.
+Versi dua telunjuk hanya menerima daftar terurut. Pembanding di bawah mencoba pasangan posisi `i < j` tanpa memakai aturan mencoret kandidat. Di Python, `itertools.combinations(data, 2)` juga bisa menghasilkan pasangan itu, tetapi dua loop memperlihatkan batas indeksnya.
+
+<div data-code-group>
 
 ```python
-from itertools import combinations
-
 def ada_pasangan(harga, target):
     kiri, kanan = 0, len(harga) - 1
     while kiri < kanan:
@@ -155,12 +304,91 @@ def ada_pasangan(harga, target):
             kanan -= 1
     return False
 
+def pembanding(data, target):
+    for i in range(len(data)):
+        for j in range(i + 1, len(data)):
+            if data[i] + data[j] == target:
+                return True
+    return False
+
+jumlah = 0
 for data in [[], [5], [5, 5], [-3, 0, 8], [1, 3, 4, 6, 8]]:
     for target in range(-5, 18):
-        benar = any(a + b == target for a, b in combinations(data, 2))
-        assert ada_pasangan(data, target) == benar, (data, target)
-print("115 kasus cocok")
+        if ada_pasangan(data, target) != pembanding(data, target):
+            raise AssertionError((data, target))
+        jumlah += 1
+print(jumlah, "kasus cocok")  # 115 kasus cocok
 ```
+
+```javascript
+function adaPasangan(harga, target) {
+  let kiri = 0, kanan = harga.length - 1;
+  while (kiri < kanan) {
+    const total = harga[kiri] + harga[kanan];
+    if (total === target) return true;
+    if (total < target) kiri++;
+    else kanan--;
+  }
+  return false;
+}
+
+function pembanding(data, target) {
+  for (let i = 0; i < data.length; i++) {
+    for (let j = i + 1; j < data.length; j++) {
+      if (data[i] + data[j] === target) return true;
+    }
+  }
+  return false;
+}
+
+let jumlah = 0;
+for (const data of [[], [5], [5, 5], [-3, 0, 8], [1, 3, 4, 6, 8]]) {
+  for (let target = -5; target < 18; target++) {
+    if (adaPasangan(data, target) !== pembanding(data, target)) {
+      throw new Error(`Data [${data}], target ${target}`);
+    }
+    jumlah++;
+  }
+}
+console.log(jumlah, "kasus cocok"); // 115 kasus cocok
+```
+
+```typescript
+function adaPasangan(harga: number[], target: number): boolean {
+  let kiri = 0, kanan = harga.length - 1;
+  while (kiri < kanan) {
+    const total = harga[kiri] + harga[kanan];
+    if (total === target) return true;
+    if (total < target) kiri++;
+    else kanan--;
+  }
+  return false;
+}
+
+function pembanding(data: number[], target: number): boolean {
+  for (let i = 0; i < data.length; i++) {
+    for (let j = i + 1; j < data.length; j++) {
+      if (data[i] + data[j] === target) return true;
+    }
+  }
+  return false;
+}
+
+let jumlah = 0;
+for (const data of [[], [5], [5, 5], [-3, 0, 8], [1, 3, 4, 6, 8]]) {
+  for (let target = -5; target < 18; target++) {
+    if (adaPasangan(data, target) !== pembanding(data, target)) {
+      throw new Error(`Data [${data}], target ${target}`);
+    }
+    jumlah++;
+  }
+}
+console.log(jumlah, "kasus cocok"); // 115 kasus cocok
+```
+
+</div>
+
+Lima daftar dikali 23 target (−5 sampai 17) memberi 115 kasus. Jika hasil berbeda, tes berhenti dan menyebutkan masukan yang gagal. Pembanding butuh waktu O(n²) pada kasus terburuk per target dan ruang tambahan O(1), jadi pakailah pada data kecil.
 
 Daftar kosong, satu nilai, nilai kembar, angka negatif, dan target tak ditemukan menguji keputusan batas. Baru setelah hasil cocok, ukur waktunya seperti di [bab 01](01-dasar.md). Sertakan biaya sorting bila memang perlu dilakukan di setiap permintaan.
 

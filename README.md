@@ -13,6 +13,21 @@ npm run dev
 
 Buka alamat lokal yang tercetak di terminal. Setelah instalasi, materi, font, dan simulasi tidak membutuhkan internet. Progres disimpan di browser untuk alamat tersebut, bukan di akun. Untuk versi statis, jalankan `npm run build` lalu `npm run preview`. Contoh Python 3.10+ bisa disalin dan dijalankan sendiri, tanpa paket tambahan.
 
+## Memilih bahasa contoh kode
+
+Pilih **Python** (bawaan), **JavaScript**, atau **TypeScript** di bagian atas halaman. Pilihan tersimpan di browser. Coba contoh pencarian paket di [Bab 01, bagian 1.3](materi/01-dasar.md). Tab di atas kode hanya mengganti bahasa contoh itu, tanpa mengubah pilihan utama. Tombol **Salin** mengambil kode yang sedang tampil.
+
+Setiap sesi punya contoh dalam ketiga bahasa. Diagram dan perintah terminal tidak ikut berganti bahasa. Untuk TypeScript, gunakan lingkungan yang mendukung TypeScript, bukan konsol JavaScript biasa.
+
+<details>
+<summary>Menulis satu contoh dalam beberapa bahasa</summary>
+
+Di dalam subbab, bungkus blok kode yang setara dengan `<div data-code-group>` dan `</div>`. Sisakan baris kosong setelah tag pembuka, di antara blok, dan sebelum tag penutup. Gunakan satu blok berpagar per bahasa dengan label `python`, `javascript`, lalu `typescript`. Setiap blok harus bisa dijalankan sendiri. Contoh pertama menjadi acuan waktu baca. Samakan masukan dan hasil, lalu jelaskan perbedaan seperti `None` dan `null` di luar grup. Biarkan diagram `text` dan perintah `sh` di luar grup.
+
+Jalankan `node --test` untuk memeriksa struktur grup, navigasi Heap, dan kesesuaian naskah dengan sesi web. Jalankan juga contoh kode secara terpisah untuk memeriksa hasilnya.
+
+</details>
+
 ## Audit 18 bab
 
 **Inti** berarti sering dipakai langsung. **Kontekstual** berarti pelajari saat masalahnya muncul. **Pendalaman** berarti cukup kenali dulu. Kolom terakhir bukan daftar materi yang salah, melainkan hal yang kurang sepadan dengan waktu belajar awal.
@@ -54,9 +69,22 @@ Buka alamat lokal yang tercetak di terminal. Setelah instalasi, materi, font, da
 
 ## Cara belajar tanpa menghafal
 
-18 bab dibagi menjadi 63 sesi. Pilih sesi di bawah judul. Tombol **Isi sesi** membuka daftar subbab sesi aktif. Progres selesai dihitung per bab, bukan per sesi. Alamat setiap sesi bisa ditandai di browser. Setiap blok Python dan JavaScript bisa dijalankan sendiri. Gunakan konsol browser atau Node.js untuk contoh JavaScript.
+18 bab dibagi menjadi 65 sesi. Pilih sesi di bawah judul. Tombol **Isi sesi** membuka daftar subbab sesi aktif. Progres selesai dihitung per bab, bukan per sesi. Alamat setiap sesi bisa ditandai di browser. Jalankan satu blok kode utuh per percobaan. Gunakan konsol browser atau Node.js untuk JavaScript. Untuk TypeScript, pilih target ES2022 dengan pemeriksaan tipe ketat.
 
 Di Bab 02, coba ubah posisi tiket, lebar jendela, dan tanggal laporan sebelum menekan **Lanjut**. Untuk sesi terakhir, bandingkan pilihan **Laba & rugi** dengan **Semua rugi**. Perhatikan perbedaan antara hari yang sedang diproses dan rentang terbaik sejauh ini.
+
+Untuk mengikuti seri CodeAMPP, buka sesi yang sesuai dengan episode. Gunakan Python untuk mengikuti naskah, lalu bandingkan tab JavaScript dan TypeScript dengan masukan yang sama.
+
+| Episode | Latihan pendamping |
+| --- | --- |
+| 001–002 | [Filter kamar](#bab-01) dan [pertumbuhan jumlah operasi](#bab-01/2) |
+| 003–005 | [Kasus pencarian dan memori](#bab-01/3), lalu [call stack](#bab-01/4) |
+| 006–008 | [Indeks dan traversal](#bab-02), lalu [sisip, hapus, dan resize](#bab-02/2) |
+| 009–010 | [Bagi dua](#bab-09) dan [batas nilai kembar](#bab-09/2) |
+| 011–012 | [Pohon dan array pada min heap dan max heap](#bab-10) |
+| 013–014 | [Insert dan bubble up](#bab-10/insert), lalu [extract dan bubble down](#bab-10/extract) |
+
+Di Bab 10, tautan lama [Top K](#bab-10/2) dan [Pencarian AI](#bab-10/3) tetap menuju materi yang sama setelah dua sesi baru disisipkan.
 
 Sisihkan 20 menit: tebak hasil contoh, jalankan simulasi satu langkah, lalu jelaskan perubahan datanya dengan bahasamu sendiri. Salin contoh Python dan ubah satu masukan. Buka pembahasan latihan hanya setelah mencoba. Kamu siap lanjut kalau bisa menyebutkan **kapan teknik ini justru bukan pilihan yang baik**.
 

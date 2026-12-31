@@ -1,6 +1,7 @@
 import { icon } from './icons.js'
 import { arraySimulations } from './arrays.js'
 import { experiments } from './experiments.js'
+import { heapTree } from './heaps.js'
 
 const packages = [108, 103, 101, 110, 105, 102]
 const times = [5, 12, 18, 31, 40, 55, 70]
@@ -259,12 +260,15 @@ export function showSimulation(section, index, sessionIndex) {
   function draw() {
     const { items, selected, note, result, labels = simulation.labels, cursor } = steps[step]
     if (!isSearch) find('.sim-head strong').textContent = result
-    find('.scene').innerHTML = items.map((item, i) => {
+    const tiles = items.map((item, i) => {
       if (type === 'parcels') return parcel(item, i, step)
       return `<div class="tile ${selected.includes(i) ? 'selected' : ''} ${cursor === i ? 'cursor' : ''}">
-        <b>${item}</b>${labels ? `<small>${labels[i]}</small>` : ''}
+        <b>${item}</b>${type === 'heap' ? `<small>${i}</small>` : labels ? `<small>${labels[i]}</small>` : ''}
       </div>`
     }).join(type === 'chain' ? icon('ArrowRight') : '')
+    find('.scene').innerHTML = type === 'heap'
+      ? `${heapTree(items, selected)}<div class="heap-array">${tiles}</div>`
+      : tiles
     find('.explain b').textContent = isSearch ? `Pemeriksaan ke-${step + 1}` : `Langkah ${step + 1} dari ${steps.length}`
     find('.controls').hidden = Boolean(controls) && steps.length === 1
     find('.explain p').textContent = note

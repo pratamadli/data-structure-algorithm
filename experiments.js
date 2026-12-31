@@ -1,3 +1,5 @@
+import { heapSimulations } from './heaps.js'
+
 function experiment(title, label, options, run, type = '') {
   return { title, type, controls: [{ label, options }], steps: i => run(options[i], i) }
 }
@@ -185,22 +187,6 @@ function capacity(limit) {
     loads[loads.length - 1] += weight
     return frame([...loads], [loads.length - 1], `Paket ${i + 1} berbobot ${weight}. Tiap kotak menunjukkan muatan satu hari.`, i < 2 ? `Hari ${loads.length}` : loads.length <= 2 ? 'Cukup' : 'Terlalu kecil')
   })
-}
-
-function pushHeap(value) {
-  const heap = [3, 8, 6, 12, 9, value]
-  let i = heap.length - 1
-  const steps = [frame([...heap], [i], 'Tempel nilai baru pada posisi terakhir.', 'Masuk')]
-  while (i > 0) {
-    const parent = Math.floor((i - 1) / 2)
-    if (heap[parent] <= value) break
-    heap[i] = heap[parent]
-    heap[parent] = value
-    steps.push(frame([...heap], [parent], `Nilai ${value} lebih kecil daripada ${heap[i]}. Tukar dengan induknya.`, 'Naik'))
-    i = parent
-  }
-  steps.push(frame(heap, [0], 'Tidak ada induk yang lebih besar dari anaknya. Posisi pertama selalu minimum.', `Min: ${heap[0]}`))
-  return steps
 }
 
 function ranking(_, distance) {
@@ -512,8 +498,10 @@ export const experiments = {
     3: experiment('Muat dalam dua hari?', 'Kapasitas', [4, 5, 6, 9], capacity)
   },
   10: {
-    1: experiment('Masuk ke min heap', 'Tambah', [2, 4, 10], pushHeap),
-    3: experiment('Dua dokumen teratas', 'Arti skor', ['Kemiripan', 'Jarak'], ranking)
+    1: heapSimulations[0],
+    2: heapSimulations[1],
+    3: heapSimulations[2],
+    5: experiment('Dua dokumen teratas', 'Arti skor', ['Kemiripan', 'Jarak'], ranking)
   },
   11: {
     1: experiment('Urutan kunjungan dari A', 'Cara', ['BFS', 'DFS'], explore, 'chain'),

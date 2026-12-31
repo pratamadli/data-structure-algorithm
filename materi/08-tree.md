@@ -32,6 +32,8 @@ Bayangkan petugas mendata folder. Saat menyebut nama folder dulu, kamu mendapat 
 
 Inorder di sini menganggap Stok anak **kanan** Produk. Untuk pohon dengan jumlah anak bebas, preorder dan postorder tetap jelas; inorder perlu aturan tambahan.
 
+<div data-code-group>
+
 ```python
 anak = {"Toko": ["Pesanan", "Produk"],
         "Pesanan": ["Baru", "Retur"], "Produk": ["Stok"]}
@@ -44,10 +46,48 @@ def tampil(item, dalam=0):
 tampil("Toko")
 ```
 
-Cetak terjadi sebelum pemanggilan anak sehingga ini preorder. Fungsi dikunjungi sekali per simpul. Di luar biaya membentuk teks dan indentasi, waktunya O(n), ruang panggilan mengikuti tinggi pohon.
+```javascript
+const anak = new Map([
+  ["Toko", ["Pesanan", "Produk"]],
+  ["Pesanan", ["Baru", "Retur"]],
+  ["Produk", ["Stok"]],
+]);
+
+function tampil(item, dalam = 0) {
+  console.log("  ".repeat(dalam) + item);
+  for (const nama of anak.get(item) ?? []) {
+    tampil(nama, dalam + 1);
+  }
+}
+
+tampil("Toko");
+```
+
+```typescript
+const anak = new Map<string, string[]>([
+  ["Toko", ["Pesanan", "Produk"]],
+  ["Pesanan", ["Baru", "Retur"]],
+  ["Produk", ["Stok"]],
+]);
+
+function tampil(item: string, dalam = 0): void {
+  console.log("  ".repeat(dalam) + item);
+  for (const nama of anak.get(item) ?? []) {
+    tampil(nama, dalam + 1);
+  }
+}
+
+tampil("Toko");
+```
+
+</div>
+
+Cetak terjadi sebelum pemanggilan anak sehingga ini preorder. Nama daun tidak ada di tabel `anak`. `get(item, [])` di Python dan `get(item) ?? []` di JS/TS membuat loop berhenti di daun. Daftar anak menyimpan urutan, bukan penanda kiri dan kanan, jadi kode ini tidak membedakan apakah Stok anak kiri atau kanan.
+
+Fungsi dipanggil sekali per simpul. Di luar biaya membentuk teks dan indentasi, waktunya O(n) dengan pencarian rata-rata konstan, ruang panggilan O(h + 1) untuk tinggi h. Pada pohon yang sangat dalam, gunakan [stack](05-stack.md) sendiri bila melewati batas rekursi.
 
 <details>
-<summary>Jika baris print dipindah ke bawah loop, siapa yang tercetak pertama dan terakhir?</summary>
+<summary>Jika baris pencetakan dipindah ke bawah loop, siapa yang tercetak pertama dan terakhir?</summary>
 
 Baru tercetak pertama, Toko terakhir. Ini postorder. Urutan seperti ini cocok untuk menghitung total ukuran folder setelah nilai semua anaknya tersedia.
 
@@ -60,6 +100,8 @@ Kamu membuka menu **Toko → Pesanan → Retur**. Saat memilih Retur, bagaimana 
 ### 8.3 Menyalakan menu yang benar
 
 Jika tahu induk setiap halaman, tidak perlu menjelajahi seluruh pohon. Ikuti induk dari halaman aktif hingga akar, lalu balik hasilnya. Gunakan ID unik untuk aplikasi yang nama menunya bisa sama.
+
+<div data-code-group>
 
 ```python
 induk = {"Toko": None, "Pesanan": "Toko", "Produk": "Toko",
@@ -75,7 +117,51 @@ def jalur(item):
 print(jalur("Retur"))  # ['Toko', 'Pesanan', 'Retur']
 ```
 
-Semua kecuali elemen terakhir perlu dibuka; elemen terakhir diberi tanda aktif. Waktu dan ruang O(h + 1) untuk kedalaman h, dengan pencarian induk rata-rata konstan. Kode mengandalkan data pohon yang valid. Untuk data impor, tolak referensi melingkar supaya perulangan tidak macet.
+```javascript
+const induk = new Map([
+  ["Toko", null], ["Pesanan", "Toko"], ["Produk", "Toko"],
+  ["Baru", "Pesanan"], ["Retur", "Pesanan"], ["Stok", "Produk"],
+]);
+
+function jalur(item) {
+  const hasil = [];
+  while (item !== null) {
+    hasil.push(item);
+    const atas = induk.get(item);
+    if (atas === undefined) throw new Error("Menu tidak dikenal");
+    item = atas;
+  }
+  return hasil.reverse();
+}
+
+console.log(jalur("Retur")); // ["Toko", "Pesanan", "Retur"]
+```
+
+```typescript
+const induk = new Map<string, string | null>([
+  ["Toko", null], ["Pesanan", "Toko"], ["Produk", "Toko"],
+  ["Baru", "Pesanan"], ["Retur", "Pesanan"], ["Stok", "Produk"],
+]);
+
+function jalur(item: string | null): string[] {
+  const hasil: string[] = [];
+  while (item !== null) {
+    hasil.push(item);
+    const atas: string | null | undefined = induk.get(item);
+    if (atas === undefined) throw new Error("Menu tidak dikenal");
+    item = atas;
+  }
+  return hasil.reverse();
+}
+
+console.log(jalur("Retur")); // ["Toko", "Pesanan", "Retur"]
+```
+
+</div>
+
+Semua kecuali elemen terakhir perlu dibuka; elemen terakhir diberi tanda aktif. `None` atau `null` menandai induk akar. Kunci yang tidak dikenal berbeda: `induk[item]` memicu `KeyError` di Python, sedangkan `Map.get` memberi `undefined` yang kita periksa sendiri.
+
+Waktu dan ruang O(h + 1) untuk kedalaman h, dengan pencarian induk rata-rata konstan. `[::-1]` membuat salinan, sedangkan `reverse()` membalik array hasil di tempat. Kode mengandalkan data pohon yang valid. Untuk data impor, tolak referensi melingkar supaya perulangan tidak macet.
 
 ### 8.4 Lowest Common Ancestor (LCA)
 
@@ -93,7 +179,7 @@ Untuk membandingkan dua jalur, pasangkan elemen pada kedalaman yang sama. Begitu
 <details>
 <summary>Kalau satu produk muncul di dua kategori, apakah satu nilai induk masih cukup?</summary>
 
-Tidak jika kedua jalur perlu disimpan. Buat entri menu berbeda yang merujuk produk yang sama atau pakai graph. Jalur yang ditampilkan bisa mengikuti kategori asal pengguna.
+Tidak jika kedua jalur perlu disimpan. Buat entri menu berbeda yang merujuk produk yang sama atau pakai [graph](11-graph.md). Jalur yang ditampilkan bisa mengikuti kategori asal pengguna.
 
 </details>
 
@@ -117,6 +203,8 @@ Pencarian mengikuti tinggi pohon. Jika seimbang, O(log n). Jika memasukkan `1, 2
 
 ### 8.6 Telusuri tanpa rekursi
 
+<div data-code-group>
+
 ```python
 # Setiap pasangan menyimpan anak kiri dan kanan.
 pohon = {8: (3, 12), 3: (None, 6), 6: (None, None), 12: (None, None)}
@@ -133,7 +221,53 @@ def ada(target):
 print(ada(6), ada(7))  # True False
 ```
 
-Untuk 7, kunjungi 8, 3, 6, lalu ke kanan yang kosong. Versi ini hanya mengingat posisi sekarang. Kamus dipakai untuk menggambar sambungan; untuk sekadar mencari apakah kunci ada dalam kamus, langsung gunakan `in`.
+```javascript
+// Setiap pasangan menyimpan anak kiri dan kanan.
+const pohon = new Map([
+  [8, [3, 12]], [3, [null, 6]],
+  [6, [null, null]], [12, [null, null]],
+]);
+
+function ada(target) {
+  let kini = 8;
+  while (kini !== null) {
+    if (kini === target) return true;
+    const anak = pohon.get(kini);
+    if (!anak) throw new Error("Simpul tidak dikenal");
+    const [kiri, kanan] = anak;
+    kini = target < kini ? kiri : kanan;
+  }
+  return false;
+}
+
+console.log(ada(6), ada(7)); // true false
+```
+
+```typescript
+type Anak = [number | null, number | null];
+const pohon = new Map<number, Anak>([
+  [8, [3, 12]], [3, [null, 6]],
+  [6, [null, null]], [12, [null, null]],
+]);
+
+function ada(target: number): boolean {
+  let kini: number | null = 8;
+  while (kini !== null) {
+    if (kini === target) return true;
+    const anak: Anak | undefined = pohon.get(kini);
+    if (!anak) throw new Error("Simpul tidak dikenal");
+    const [kiri, kanan] = anak;
+    kini = target < kini ? kiri : kanan;
+  }
+  return false;
+}
+
+console.log(ada(6), ada(7)); // true false
+```
+
+</div>
+
+Untuk 7, kunjungi 8, 3, 6, lalu ke kanan yang kosong. Coba target 12 di simulasi: cabang kiri 8 sama sekali tidak dibaca. Versi ini hanya mengingat posisi sekarang, jadi ruang kerjanya O(1). Tabel dipakai untuk menggambar sambungan; untuk sekadar mencari apakah kunci ada dalam [indeks](07-hashing.md), langsung gunakan `target in pohon` di Python atau `pohon.has(target)` di JS/TS.
 
 <details>
 <summary>Bila anak kanan 3 bernilai 10, kenapa pohon itu tidak valid walaupun 10 lebih besar dari 3?</summary>

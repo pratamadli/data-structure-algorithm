@@ -33,6 +33,11 @@
         <button class="icon" data-icon="PanelLeft" id="toggle" aria-label="Buka atau tutup menu" aria-controls="sidebar"></button>
         <div class="crumb"><span>Materi</span><i data-icon="ChevronRight"></i><strong id="crumb"></strong></div>
         <div class="tools">
+          <select id="language" aria-label="Bahasa contoh kode" title="Bahasa utama untuk contoh kode">
+            <option value="python">Python</option>
+            <option value="javascript">JavaScript</option>
+            <option value="typescript">TypeScript</option>
+          </select>
           <button class="icon" data-icon="Moon" id="theme" aria-label="Mode gelap"></button>
           <button id="contents" aria-expanded="false" aria-controls="outline"><i data-icon="List"></i>Isi bab</button>
           <div id="outline" hidden></div>

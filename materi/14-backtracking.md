@@ -20,6 +20,8 @@ Kita tidak perlu menuntaskan semua jadwal untuk mengetahui bahwa Ayu tidak boleh
 
 ### 14.2 Susun semua jadwal sah
 
+<div data-code-group>
+
 ```python
 boleh = {"pagi": ["Ayu", "Bima"], "malam": ["Ayu"]}
 shift = ["pagi", "malam"]
@@ -41,7 +43,56 @@ def susun(i, jadwal, dipakai):
 print(list(susun(0, {}, set())))  # [{'pagi': 'Bima', 'malam': 'Ayu'}]
 ```
 
-`yield from` meneruskan hasil dari cabang lebih dalam. `copy()` memotret jadwal sebelum dibongkar. Tanpa salinan, semua hasil bisa menunjuk objek yang nantinya kosong. Dua baris terakhir membatalkan perubahan. Jika lupa menghapus Ayu dari `dipakai`, cabang Bima tidak pernah bisa memasangkan Ayu di malam hari.
+```javascript
+const boleh = { pagi: ["Ayu", "Bima"], malam: ["Ayu"] };
+const shift = ["pagi", "malam"];
+
+function* susun(i, jadwal, dipakai) {
+  if (i === shift.length) {
+    yield { ...jadwal };
+    return;
+  }
+  const waktu = shift[i];
+  for (const orang of boleh[waktu]) {
+    if (dipakai.has(orang)) continue;
+    jadwal[waktu] = orang;
+    dipakai.add(orang);
+    yield* susun(i + 1, jadwal, dipakai);
+    dipakai.delete(orang);
+    delete jadwal[waktu];
+  }
+}
+
+console.log([...susun(0, {}, new Set())]); // [{ pagi: "Bima", malam: "Ayu" }]
+```
+
+```typescript
+type Jadwal = Record<string, string>;
+const boleh: Record<string, string[]> = { pagi: ["Ayu", "Bima"], malam: ["Ayu"] };
+const shift = ["pagi", "malam"];
+
+function* susun(i: number, jadwal: Jadwal, dipakai: Set<string>): Generator<Jadwal> {
+  if (i === shift.length) {
+    yield { ...jadwal };
+    return;
+  }
+  const waktu = shift[i];
+  for (const orang of boleh[waktu]) {
+    if (dipakai.has(orang)) continue;
+    jadwal[waktu] = orang;
+    dipakai.add(orang);
+    yield* susun(i + 1, jadwal, dipakai);
+    dipakai.delete(orang);
+    delete jadwal[waktu];
+  }
+}
+
+console.log([...susun(0, {}, new Set<string>())]); // [{ pagi: "Bima", malam: "Ayu" }]
+```
+
+</div>
+
+`yield from` di Python dan `yield*` di JavaScript atau TypeScript meneruskan hasil dari cabang lebih dalam. `jadwal.copy()` atau `{ ...jadwal }` memotret jadwal sebelum dibongkar. Tanpa salinan, semua hasil bisa menunjuk objek yang nantinya kosong. Dua baris terakhir membatalkan perubahan. Jika lupa menghapus Ayu dari `dipakai`, cabang Bima tidak pernah bisa memasangkan Ayu di malam hari.
 
 **Trik praktis:** mulai dari shift yang kandidatnya paling sedikit. Malam cuma punya Ayu. Setelah itu, pagi pasti Bima. Urutan pencarian berubah tanpa mengubah aturan validitas.
 
@@ -63,7 +114,7 @@ Tim QA ingin menguji tiga fitur yang bisa dinyalakan atau dimatikan. Kemudian me
 | Fitur apa saja yang diaktifkan? | Ambil atau lewati tiap fitur | 2ⁿ subset |
 | Dalam urutan apa semua tugas dijalankan? | Pilih salah satu yang belum dipakai | n! permutasi |
 
-Untuk A, B, C ada 8 subset termasuk kosong. `{A,B}` sama dengan `{B,A}`. Untuk permutasi penuh ada `3 × 2 × 1 = 6` urutan, dan ABC berbeda dari BAC. Sepuluh tugas sudah punya 3.628.800 urutan. Menyalin setiap hasil juga memerlukan waktu. Jika hanya ingin satu jadwal, berhenti pada jawaban pertama dengan `next(generator, None)`.
+Untuk A, B, C ada 8 subset termasuk kosong. `{A,B}` sama dengan `{B,A}`. Untuk permutasi penuh ada `3 × 2 × 1 = 6` urutan, dan ABC berbeda dari BAC. Sepuluh tugas sudah punya 3.628.800 urutan. Menyalin setiap hasil juga memerlukan waktu. Jika hanya ingin satu jadwal, ambil jawaban pertama dengan `next(susun(0, {}, set()), None)` di Python atau `susun(0, {}, new Set()).next().value ?? null` di JavaScript dan TypeScript. Jika tak ada solusi, hasilnya `None` atau `null`.
 
 ### 14.4 Bangun cabang tanpa menggandakan hasil
 
@@ -72,6 +123,10 @@ Mulai         []
 Pilihan A     []                 [A]
 Pilihan B     []    [B]          [A]    [A,B]
 ```
+
+Cetak semua subset menurut ukurannya, lalu semua urutan **dua** fitur. Python menyediakan `itertools`. Di JavaScript dan TypeScript, generator `pilih` mencoba posisi berikutnya mulai dari `i + 1` untuk kombinasi. Untuk permutasi, mulai lagi dari nol tetapi lewati posisi yang sudah dipakai.
+
+<div data-code-group>
 
 ```python
 from itertools import combinations, permutations
@@ -82,7 +137,77 @@ for banyak in range(len(fitur) + 1):
 print(list(permutations(fitur, 2)))
 ```
 
-Untuk memilih dua fitur, `combinations` menghasilkan AB, AC, BC. `permutations` juga menghasilkan BA, CA, CB. Keduanya menganggap posisi input berbeda. Bila nama yang sama muncul dua kali, validasi dulu apakah itu sengaja. Panggilan `list` untuk menampilkan semua jawaban hanya cocok pada contoh kecil.
+```javascript
+function* pilih(fitur, banyak, urutanPenting) {
+  if (banyak > fitur.length) return;
+  const pilihan = [];
+  const dipakai = new Set();
+
+  function* coba(awal) {
+    if (pilihan.length === banyak) {
+      yield [...pilihan];
+      return;
+    }
+    const sisa = banyak - pilihan.length;
+    for (let i = awal; i < fitur.length; i++) {
+      if (!urutanPenting && fitur.length - i < sisa) break;
+      if (dipakai.has(i)) continue;
+      pilihan.push(fitur[i]);
+      dipakai.add(i);
+      yield* coba(urutanPenting ? 0 : i + 1);
+      dipakai.delete(i);
+      pilihan.pop();
+    }
+  }
+
+  yield* coba(0);
+}
+
+const fitur = ["A", "B", "C"];
+for (let banyak = 0; banyak <= fitur.length; banyak++) {
+  console.log([...pilih(fitur, banyak, false)]);
+}
+console.log([...pilih(fitur, 2, true)]);
+```
+
+```typescript
+function* pilih(fitur: string[], banyak: number, urutanPenting: boolean): Generator<string[]> {
+  if (banyak > fitur.length) return;
+  const pilihan: string[] = [];
+  const dipakai = new Set<number>();
+
+  function* coba(awal: number): Generator<string[]> {
+    if (pilihan.length === banyak) {
+      yield [...pilihan];
+      return;
+    }
+    const sisa = banyak - pilihan.length;
+    for (let i = awal; i < fitur.length; i++) {
+      if (!urutanPenting && fitur.length - i < sisa) break;
+      if (dipakai.has(i)) continue;
+      pilihan.push(fitur[i]);
+      dipakai.add(i);
+      yield* coba(urutanPenting ? 0 : i + 1);
+      dipakai.delete(i);
+      pilihan.pop();
+    }
+  }
+
+  yield* coba(0);
+}
+
+const fitur = ["A", "B", "C"];
+for (let banyak = 0; banyak <= fitur.length; banyak++) {
+  console.log([...pilih(fitur, banyak, false)]);
+}
+console.log([...pilih(fitur, 2, true)]);
+```
+
+</div>
+
+Untuk memilih dua fitur, `combinations` atau `pilih(fitur, 2, false)` menghasilkan AB, AC, BC. Cabang yang diawali C bisa dipangkas: tidak ada lagi fitur setelah C untuk melengkapi pasangan. Untuk `permutations` atau `pilih(fitur, 2, true)`, urutannya AB, AC, BA, BC, CA, CB. Posisi input dianggap berbeda. Bila nama yang sama muncul dua kali, validasi dulu apakah itu sengaja.
+
+Python menampilkan setiap pilihan sebagai tuple, JavaScript dan TypeScript sebagai array. Menyalin semua subset membutuhkan waktu O(n × 2ⁿ) dan menyalin semua permutasi penuh O(n × n!). `list(...)` atau `[...generator]` menampung semua hasil panggilan itu di memori, jadi pakai hanya pada contoh kecil. Kedalaman rekursi generator JavaScript dan TypeScript bisa mencapai n.
 
 <details>
 <summary>Dengan 20 sakelar fitur, apakah menjalankan seluruh kombinasi selama satu detik per tes masih masuk akal?</summary>
@@ -105,6 +230,8 @@ Padanannya di tempat kerja: ruang, jam, dan orang adalah sumber daya yang tak bo
 
 ### 14.6 Satu langkah di dalam pemecah Sudoku
 
+<div data-code-group>
+
 ```python
 def kandidat(baris, kolom, kotak):
     semua = set(range(1, 10))
@@ -114,6 +241,36 @@ print(kandidat([1, 2, 3], [4, 5, 6], [7, 8]))     # {9}
 print(kandidat([1, 2, 3], [4, 5, 6], [7, 8, 9]))  # set()
 ```
 
+```javascript
+function kandidat(baris, kolom, kotak) {
+  const semua = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  for (const daftar of [baris, kolom, kotak]) {
+    for (const angka of daftar) semua.delete(angka);
+  }
+  return semua;
+}
+
+console.log(kandidat([1, 2, 3], [4, 5, 6], [7, 8]));    // Set {9}
+console.log(kandidat([1, 2, 3], [4, 5, 6], [7, 8, 9])); // Set kosong
+```
+
+```typescript
+function kandidat(baris: number[], kolom: number[], kotak: number[]): Set<number> {
+  const semua = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  for (const daftar of [baris, kolom, kotak]) {
+    for (const angka of daftar) semua.delete(angka);
+  }
+  return semua;
+}
+
+console.log(kandidat([1, 2, 3], [4, 5, 6], [7, 8]));    // Set {9}
+console.log(kandidat([1, 2, 3], [4, 5, 6], [7, 8, 9])); // Set kosong
+```
+
+</div>
+
+`difference` di Python membuat himpunan baru. Di JavaScript dan TypeScript, `delete` mencoret angka dari `Set` lokal. Mencoret angka yang sudah tidak ada tidak mengubah hasil. Pada papan 9 × 9, banyak angka yang perlu diperiksa dibatasi ukuran papan.
+
 Ini fungsi penyaring, belum pemecah seluruh papan. Isi kandidat sementara, perbarui pilihan petak lain, lalu panggil kembali proses pemilihan. Jika tidak ada petak kosong, periksa aturan dan simpan solusi. Jika ada petak tanpa kandidat, kembalikan keadaan **semua** bagian yang tadi berubah. Proses yang sama terjadi saat memesan ruang rapat dan kemudian membatalkannya.
 
 Pada penjadwalan, ganti angka 1–9 dengan jam yang tersedia. Baris adalah jadwal orang pertama, kolom jadwal orang kedua, dan kotak adalah jadwal ruangan. Selisih himpunan menghasilkan slot yang belum terpakai oleh siapa pun.
@@ -122,6 +279,8 @@ Pada penjadwalan, ganti angka 1–9 dengan jam yang tersedia. Baris adalah jadwa
 <summary>Pendalaman: selesaikan Sudoku mini 4 × 4 dengan pilih, coba, batalkan</summary>
 
 Aturannya sama, tetapi kita hanya memakai angka 1 sampai 4 dan kotak 2 × 2. Angka 0 menandakan petak kosong. Contoh ini mengasumsikan petunjuk awal sudah sah dan mencari satu solusi, bukan memeriksa keunikan solusi.
+
+<div data-code-group>
 
 ```python
 def selesaikan(papan):
@@ -156,7 +315,83 @@ else:
     print("Tidak ada solusi")
 ```
 
-Baris `papan[r][c] = 0` sama perannya dengan menghapus nama dari jadwal sementara di sesi 1. Saat cabang berhasil, fungsi langsung kembali agar solusi tetap ada di papan.
+```javascript
+function selesaikan(papan) {
+  let pilihan = null;
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      if (papan[r][c] !== 0) continue;
+      const y = r - r % 2, x = c - c % 2;
+      const kotak = [papan[y][x], papan[y][x + 1],
+                     papan[y + 1][x], papan[y + 1][x + 1]];
+      const kolom = papan.map(baris => baris[c]);
+      const dipakai = new Set([...papan[r], ...kolom, ...kotak]);
+      const boleh = [1, 2, 3, 4].filter(angka => !dipakai.has(angka));
+      if (boleh.length === 0) return false;
+      if (pilihan === null || boleh.length < pilihan.boleh.length) {
+        pilihan = { r, c, boleh };
+      }
+    }
+  }
+  if (pilihan === null) return true;
+  const { r, c, boleh } = pilihan;
+  for (const angka of boleh) {
+    papan[r][c] = angka;
+    if (selesaikan(papan)) return true;
+    papan[r][c] = 0;
+  }
+  return false;
+}
+
+const papan = [[1, 0, 0, 4], [0, 4, 1, 0], [2, 0, 4, 0], [0, 3, 0, 1]];
+if (selesaikan(papan)) {
+  for (const baris of papan) console.log(baris);
+} else {
+  console.log("Tidak ada solusi");
+}
+```
+
+```typescript
+type Pilihan = { r: number; c: number; boleh: number[] };
+
+function selesaikan(papan: number[][]): boolean {
+  let pilihan: Pilihan | null = null;
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      if (papan[r][c] !== 0) continue;
+      const y = r - r % 2, x = c - c % 2;
+      const kotak = [papan[y][x], papan[y][x + 1],
+                     papan[y + 1][x], papan[y + 1][x + 1]];
+      const kolom = papan.map(baris => baris[c]);
+      const dipakai = new Set([...papan[r], ...kolom, ...kotak]);
+      const boleh = [1, 2, 3, 4].filter(angka => !dipakai.has(angka));
+      if (boleh.length === 0) return false;
+      if (pilihan === null || boleh.length < pilihan.boleh.length) {
+        pilihan = { r, c, boleh };
+      }
+    }
+  }
+  if (pilihan === null) return true;
+  const { r, c, boleh } = pilihan;
+  for (const angka of boleh) {
+    papan[r][c] = angka;
+    if (selesaikan(papan)) return true;
+    papan[r][c] = 0;
+  }
+  return false;
+}
+
+const papan = [[1, 0, 0, 4], [0, 4, 1, 0], [2, 0, 4, 0], [0, 3, 0, 1]];
+if (selesaikan(papan)) {
+  for (const baris of papan) console.log(baris);
+} else {
+  console.log("Tidak ada solusi");
+}
+```
+
+</div>
+
+Baris `papan[r][c] = 0` sama perannya dengan menghapus nama dari jadwal sementara di sesi 1. Saat cabang berhasil, fungsi langsung kembali agar solusi tetap ada di papan. `sorted` di Python dan `filter` pada daftar `[1, 2, 3, 4]` di JavaScript dan TypeScript membuat urutan percobaan sama. Untuk k petak kosong, kedalaman pencarian paling banyak k langkah, dengan paling banyak empat pilihan per langkah sebelum pemangkasan.
 
 </details>
 

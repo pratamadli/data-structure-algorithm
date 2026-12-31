@@ -139,6 +139,19 @@ header {
 .crumb svg { width: 15px }
 .crumb strong { font-weight: 620; color: var(--ink); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 .tools { margin-left: auto; position: relative; padding-left: 12px; gap: 12px }
+#language {
+  background: var(--stage);
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  color: var(--strong);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  min-height: 38px;
+  padding: 0 8px;
+}
+#language:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px }
 #contents { border: 1px solid var(--line); color: var(--copy) }
 .finish, .next { background: #008574; color: white; padding: 0 16px }
 .finish:not(:disabled):hover, .next:not(:disabled):hover { background: #006f61; color: white }
@@ -305,6 +318,16 @@ h1 { font-size: clamp(34px, 3.5vw, 46px); letter-spacing: -.045em; line-height: 
 }
 .tile.selected b { background: #008574; color: white; border-color: #096957 }
 .tile small { display: block; font-size: clamp(11px, 2.2cqw, 15px); font-weight: 650; margin-top: 8px }
+.array-controls + .scene.heap { flex-direction: column; padding: 12px 0 18px }
+.heap svg { width: min(100%, 410px); height: auto; font-size: 17px; font-weight: 700 }
+.heap line { stroke: var(--muted) }
+.heap circle { fill: var(--paper); stroke: var(--teal) }
+.heap text { fill: var(--ink) }
+.heap .selected circle { fill: #007467; stroke: #007467 }
+.heap .selected text { fill: white }
+.heap-array { display: flex; justify-content: center; width: 100%; gap: 1.5cqw }
+.heap-array .tile b { min-width: 11cqw; min-height: 40px; font-size: 18px; border-radius: 8px }
+.heap-array .tile small { margin-top: 3px }
 .stack { flex-direction: column-reverse; gap: 3px; min-height: 225px }
 .stack .tile b { min-height: 42px; min-width: 150px; font-size: 20px; border-radius: 8px }
 .console { justify-content: space-between; gap: 24px; border-top: 1px solid var(--edge); padding: 19px 25px }
@@ -356,6 +379,30 @@ article a { color: var(--strong); font-weight: 620; text-decoration: underline; 
 .presets, .step-buttons { display: flex; flex-wrap: wrap; gap: 6px }
 [data-lab] button { border: 1px solid var(--edge); background: var(--paper); color: var(--strong); min-height: 34px }
 [data-lab] small { display: block; color: var(--muted); font-size: 13px }
+[data-lab] select {
+  max-width: 100%;
+  background: var(--paper);
+  color: var(--strong);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  font: inherit;
+  padding: 8px;
+  margin-bottom: 14px;
+}
+.lab-slots { display: flex; gap: 4px; margin-top: 6px }
+.lab-slots span {
+  flex: 1;
+  text-align: center;
+  padding: 8px 0;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  font-weight: 700;
+}
+.lab-slots .marked { background: #007467; color: white }
+.lab-slots .marked small { color: inherit }
+.resize-counts, .resize-old:not(:empty), .resize-new:not(:empty) { margin-top: 14px }
+.resize-old .lab-slots { width: calc(50% - 2px) }
 .growth-chart { margin: 20px 0 13px }
 .growth-row { display: grid; grid-template-columns: 90px 1fr 145px; align-items: center; gap: 10px; min-height: 34px }
 .growth-row output { text-align: right }
@@ -396,7 +443,12 @@ pre code, pre code.hljs { padding: 0; font-size: 14px; overflow: visible }
 .codebar { justify-content: space-between; background: #202f40; color: #d8e5f3; margin-top: 22px; padding: 5px 15px 5px 23px; border-radius: 13px 13px 0 0; font-size: 14px; font-weight: 600 }
 .codebar button { min-height: 32px; font-size: 13px; padding: 0 9px }
 .codebar svg { width: 15px }
-.codebar + pre { margin-top: 0; background: #0d1117; border: 0; color: #e7edf4; border-radius: 0 0 13px 13px }
+.codebar + pre, [data-code-group] > pre { margin-top: 0; background: #0d1117; border: 0; color: #e7edf4; border-radius: 0 0 13px 13px }
+[data-code-group] .codebar { flex-wrap: wrap; padding-left: 12px; gap: 4px }
+.codebar [role=tablist] { display: flex; gap: 3px; flex-wrap: wrap }
+.codebar button:not(:disabled):hover { color: white; background: #34475b }
+.codebar [role=tab][aria-selected=true] { color: #83ecd6; background: #0d1117 }
+.codebar button:focus-visible { outline-color: #83ecd6 }
 .table { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin: 20px 0 }
 table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.6; overflow-wrap: normal }
 th, td { padding: 12px 15px; text-align: left; min-width: 100px }
@@ -430,9 +482,12 @@ summary { font-weight: 670; color: var(--strong); font-size: 16px }
   .search input { font-size: 16px }
   kbd { display: none }
 }
+@media (max-width: 740px), (min-width: 821px) and (max-width: 990px) {
+  .crumb { display: none }
+}
 @media (max-width: 620px) {
   header { padding: 0 16px }
-  .crumb { display: none }
+  #language { min-height: 36px; font-size: 13px; padding: 0 5px }
   .tools { gap: 6px; padding-left: 0 }
   .tools button { min-height: 36px; font-size: 13px; gap: 6px }
   .tools button:not(.icon) { padding: 0 10px }
@@ -489,7 +544,12 @@ summary { font-weight: 670; color: var(--strong); font-size: 16px }
   pre code, pre code.hljs { font-size: 13px }
   #pages { font-size: 14px }
 }
-@media (max-width: 360px) {
-  .tools button:not(.icon) { padding: 0 7px; font-size: 12px }
-  #contents svg, #top-finish svg { display: none }
+@media (max-width: 510px), (min-width: 821px) and (max-width: 870px) {
+  .tools #top-finish:not(.icon) { font-size: 0; padding: 0; width: 38px; gap: 0 }
+  [data-code-group] .codebar { padding: 5px 6px }
+  [data-code-group] .codebar button { font-size: 12px; padding: 0 5px; min-height: 36px }
+  [data-code-group] .codebar > button svg { display: none }
+}
+@media (max-width: 380px) {
+  .tools #contents:not(.icon) { font-size: 0; padding: 0; width: 36px; gap: 0 }
 }

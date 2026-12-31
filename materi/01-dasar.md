@@ -32,6 +32,8 @@ Kalau cuma satu kurir datang sekali, menyusuri meja bisa lebih murah. Kalau seri
 - **Ukuran input** yang kita amati adalah banyaknya paket. Kita singkat menjadi `n`. Di meja ada enam paket, jadi `n = 6`, bukan 105.
 - **Operasi** adalah pekerjaan yang kita hitung. Kali ini satu operasi berarti membandingkan satu label dengan nomor tujuan.
 
+<div data-code-group>
+
 ```python
 def cari(paket, target):
     diperiksa = 0
@@ -46,7 +48,107 @@ print(cari(meja, 105))  # (4, 5)
 print(cari(meja, 999))  # (None, 6)
 ```
 
-`enumerate` memberi pasangan posisi dan isi. Posisi dimulai dari nol, sedangkan pemeriksaan pertama dihitung satu. Jadi **posisi 4** berarti **lima pemeriksaan**. `None` menandakan paket tidak ditemukan. Coba ganti target menjadi 108 sebelum menjalankan kode lagi.
+```javascript
+function cari(paket, target) {
+  let diperiksa = 0;
+  for (const [posisi, nomor] of paket.entries()) {
+    diperiksa += 1;
+    if (nomor === target) return [posisi, diperiksa];
+  }
+  return [null, diperiksa];
+}
+
+const meja = [108, 103, 101, 110, 105, 102];
+console.log(cari(meja, 105)); // [4, 5]
+console.log(cari(meja, 999)); // [null, 6]
+```
+
+```typescript
+function cari(paket: number[], target: number): [number | null, number] {
+  let diperiksa = 0;
+  for (const [posisi, nomor] of paket.entries()) {
+    diperiksa += 1;
+    if (nomor === target) return [posisi, diperiksa];
+  }
+  return [null, diperiksa];
+}
+
+const meja = [108, 103, 101, 110, 105, 102];
+console.log(cari(meja, 105)); // [4, 5]
+console.log(cari(meja, 999)); // [null, 6]
+```
+
+</div>
+
+`enumerate(paket)` di Python dan `paket.entries()` di JavaScript atau TypeScript memberi pasangan posisi dan isi. Posisi dimulai dari nol, sedangkan pemeriksaan pertama dihitung satu. Jadi **posisi 4** berarti **lima pemeriksaan**. Kalau paket tidak ditemukan, posisinya `None` di Python atau `null` di JavaScript dan TypeScript. Coba ganti target menjadi 108 sebelum menjalankan kode lagi.
+
+<details>
+<summary>Contoh episode 001: bagaimana kalau kita ingin semua kamar yang tersedia?</summary>
+
+Untuk paket, kita berhenti setelah menemukan satu nomor. Untuk kamar hotel, kita harus memeriksa **semua** kamar. Anggap status sudah dihitung untuk tanggal yang dipilih. Daftar kamar adalah struktur datanya; menyaring nomor yang tersedia adalah algoritmanya.
+
+<div data-code-group>
+
+```python
+def kamar_tersedia(daftar):
+    hasil = []
+    for kamar in daftar:
+        if kamar["tersedia"]:
+            hasil.append(kamar["nomor"])
+    return hasil
+
+kamar = [
+    {"nomor": 101, "tersedia": True},
+    {"nomor": 102, "tersedia": False},
+    {"nomor": 103, "tersedia": True},
+    {"nomor": 104, "tersedia": True},
+]
+print(kamar_tersedia(kamar))  # [101, 103, 104]
+```
+
+```javascript
+function kamarTersedia(daftar) {
+  const hasil = [];
+  for (const kamar of daftar) {
+    if (kamar.tersedia) hasil.push(kamar.nomor);
+  }
+  return hasil;
+}
+
+const kamar = [
+  { nomor: 101, tersedia: true },
+  { nomor: 102, tersedia: false },
+  { nomor: 103, tersedia: true },
+  { nomor: 104, tersedia: true },
+];
+console.log(kamarTersedia(kamar)); // [101, 103, 104]
+```
+
+```typescript
+type Kamar = { nomor: number; tersedia: boolean };
+
+function kamarTersedia(daftar: Kamar[]): number[] {
+  const hasil: number[] = [];
+  for (const kamar of daftar) {
+    if (kamar.tersedia) hasil.push(kamar.nomor);
+  }
+  return hasil;
+}
+
+const kamar = [
+  { nomor: 101, tersedia: true },
+  { nomor: 102, tersedia: false },
+  { nomor: 103, tersedia: true },
+  { nomor: 104, tersedia: true },
+];
+console.log(kamarTersedia(kamar)); // [101, 103, 104]
+```
+
+</div>
+
+**Dari JS/TS ke Python:** `for...of` menjadi `for ... in` untuk menelusuri nilai list. `append` menambahkan satu item seperti `push`, tetapi mengembalikan `None`, bukan panjang baru. Kalau semua kamar penuh, hasilnya `[]`.
+
+</details>
 
 ### 1.4 Time complexity: kalau mejanya makin panjang
 
@@ -103,9 +205,10 @@ Angka di atas adalah ilustrasi rumus pertumbuhan, bukan hasil pengukuran kompute
 
 Mulai dari pekerjaan paling dalam. Hitung berapa kali pekerjaan itu terjadi, lalu lihat apakah kelompok pekerjaannya **bergantian** atau **diulang untuk setiap item**. Anggap membaca dan membandingkan satu ID berukuran tetap biayanya konstan.
 
+<div data-code-group>
+
 ```python
 pengguna = ["Ayu", "Bima", "Citra"]
-produk = ["Kopi", "Teh"]
 
 langkah = 0
 for orang in pengguna:
@@ -117,9 +220,33 @@ for orang in pengguna:
 print(langkah)  # 6 (total dua putaran)
 ```
 
+```javascript
+const pengguna = ["Ayu", "Bima", "Citra"];
+let langkah = 0;
+for (const orang of pengguna) langkah += 1;
+console.log(langkah); // 3
+
+for (const orang of pengguna) langkah += 1;
+console.log(langkah); // 6 (total dua putaran)
+```
+
+```typescript
+const pengguna: string[] = ["Ayu", "Bima", "Citra"];
+let langkah = 0;
+for (const orang of pengguna) langkah += 1;
+console.log(langkah); // 3
+
+for (const orang of pengguna) langkah += 1;
+console.log(langkah); // 6 (total dua putaran)
+```
+
+</div>
+
 Putaran kedua baru mulai setelah yang pertama selesai. Jadi `n + n = 2n`. Mengapa ditulis O(n), bukan harus O(2n)? Coba untuk 3 lalu 30 orang. Pekerjaan berubah dari 6 menjadi 60. Data sepuluh kali lipat, pekerjaan juga sepuluh kali lipat. Angka 2 penting saat mengukur detik, tetapi tidak mengubah pola pertumbuhan.
 
 Sekarang pasangkan setiap pengguna dengan **semua** produk.
+
+<div data-code-group>
 
 ```python
 pengguna = ["Ayu", "Bima", "Citra"]
@@ -131,6 +258,28 @@ for orang in pengguna:
 print(langkah)  # 6
 ```
 
+```javascript
+const pengguna = ["Ayu", "Bima", "Citra"];
+const produk = ["Kopi", "Teh"];
+let langkah = 0;
+for (const orang of pengguna) {
+  for (const barang of produk) langkah += 1;
+}
+console.log(langkah); // 6
+```
+
+```typescript
+const pengguna: string[] = ["Ayu", "Bima", "Citra"];
+const produk: string[] = ["Kopi", "Teh"];
+let langkah = 0;
+for (const orang of pengguna) {
+  for (const barang of produk) langkah += 1;
+}
+console.log(langkah); // 6
+```
+
+</div>
+
 ```text
            Kopi   Teh
 Ayu          1     2
@@ -140,7 +289,7 @@ Citra        5     6
 
 Hasilnya kebetulan sama-sama 6, tetapi polanya berbeda. Ada `n` orang dan `m` produk, jadi O(n × m). Bila ada 30 orang dan 20 produk, hasilnya 600. Baru ketika kedua daftar sama-sama berukuran `n`, kita mendapat O(n²). Jika jumlah produk selalu dua, `2n` kembali linear.
 
-Sekarang ubah contoh pertama: baca daftar **orang** sekali, lalu daftar **produk** sekali. Untuk tiga orang dan dua produk, hitungannya menjadi `3 + 2 = 5`, bukan 6. Bandingkan dengan enam pasangan di atas. Coba gandakan kedua ukuran menjadi enam orang dan empat produk.
+Sekarang ubah contoh kedua: baca daftar **orang** sekali, lalu daftar **produk** sekali. Untuk tiga orang dan dua produk, hitungannya menjadi `3 + 2 = 5`, bukan 6. Bandingkan dengan enam pasangan di atas. Coba gandakan kedua ukuran menjadi enam orang dan empat produk.
 
 <div data-lab="loops"></div>
 
@@ -158,11 +307,62 @@ Tidak. Jika untuk setiap pengguna kita mengecek tiga izin tetap, jumlahnya `3n`,
 
 </details>
 
+**Contoh episode 002: ada username kembar?** Membandingkan setiap nama dengan semua nama sesudahnya memerlukan hingga `n × (n - 1) / 2` perbandingan. Sebagai gantinya, catat nama yang pernah lewat dalam sebuah *set*. Berhenti begitu satu nama muncul lagi.
+
+<div data-code-group>
+
+```python
+def ada_duplikat(nama):
+    terlihat = set()
+    for akun in nama:
+        if akun in terlihat:
+            return True
+        terlihat.add(akun)
+    return False
+
+print(ada_duplikat(["ayu", "bima", "ayu"]))  # True
+print(ada_duplikat(["ayu", "bima"]))         # False
+```
+
+```javascript
+function adaDuplikat(nama) {
+  const terlihat = new Set();
+  for (const akun of nama) {
+    if (terlihat.has(akun)) return true;
+    terlihat.add(akun);
+  }
+  return false;
+}
+
+console.log(adaDuplikat(["ayu", "bima", "ayu"])); // true
+console.log(adaDuplikat(["ayu", "bima"])); // false
+```
+
+```typescript
+function adaDuplikat(nama: string[]): boolean {
+  const terlihat = new Set<string>();
+  for (const akun of nama) {
+    if (terlihat.has(akun)) return true;
+    terlihat.add(akun);
+  }
+  return false;
+}
+
+console.log(adaDuplikat(["ayu", "bima", "ayu"])); // true
+console.log(adaDuplikat(["ayu", "bima"])); // false
+```
+
+</div>
+
+Jika panjang nama dibatasi dan cek serta tambah di set rata-rata O(1), satu putaran penuh membutuhkan O(n) waktu rata-rata dan hingga O(n) ruang kerja. **Dari JS/TS ke Python:** `terlihat.has(akun)` menjadi `akun in terlihat`. Mengganti set dengan list membuat `in` bisa membaca seluruh daftar. Contoh membedakan `Ayu` dan `ayu`; tentukan aturan penulisan sebelum mengecek. Lihat [deduplikasi di Bab 07](#bab-07/3).
+
 ## Sesi 3: Waktu & memori
 
 Enam paket yang sama bisa membutuhkan satu, lima, atau enam pemeriksaan. Pilih target **#108**, **#105**, **#102**, lalu **#999** yang tidak ada. Bandingkan kapan pencarian berhenti.
 
 ### 1.7 Terbaik, rata-rata, dan terburuk
+
+Gunakan [kode pencarian linear di 1.3](#bab-01). Untuk target 105 hasilnya `(4, 5)` di Python: posisi 4 setelah lima pemeriksaan. Untuk 999 hasilnya `(None, 6)`. Algoritmanya sama; yang berubah adalah targetnya.
 
 - **Best case:** paket langsung ada di depan. Satu pemeriksaan, O(1).
 - **Average case:** bila paket pasti ada dan tiap posisi sama mungkin, rata-ratanya `(1 + 2 + ... + 6) / 6 = 3,5` pemeriksaan. Untuk `n` paket, `(n + 1) / 2`, tetap O(n).
@@ -170,13 +370,109 @@ Enam paket yang sama bisa membutuhkan satu, lima, atau enam pemeriksaan. Pilih t
 
 **Rata-rata bukan berarti selalu mencari di tengah.** Bayangkan ada enam kurir dan masing-masing mengambil satu nomor berbeda. Mereka membaca total 21 label, rata-rata 3,5 per kurir. Tidak ada yang benar-benar membaca setengah label. Jika setengah permintaan adalah nomor yang tidak ada, sedangkan sisanya tersebar merata pada enam paket, rata-rata berubah menjadi `0,5 × 6 + 0,5 × 3,5 = 4,75`.
 
-Big O bukan sinonim kasus terburuk. Kita bisa menyatakan pertumbuhan untuk tiap skenario, asalkan jelas apa yang sedang diukur.
+Big O bukan sinonim kasus terburuk. Kita bisa menyatakan pertumbuhan untuk tiap skenario, asalkan jelas apa yang sedang diukur. Coba [kode pencarian di 1.3](#bab-01) dengan target 108, 102, lalu 999. Mengapa dua target terakhir sama-sama butuh enam pemeriksaan, padahal hanya satu yang ditemukan?
 
 ### 1.8 Space complexity: berapa meja yang dibutuhkan?
 
 Bayangkan kamu diminta menghitung baris bertanda ERROR dalam log 5 GB. Kamu bisa menumpuk semua halaman di meja, baru menghitung. Atau baca satu halaman, catat hitungan, lalu singkirkan halaman itu. Jumlah halaman yang dibaca sama. **Luas meja yang diperlukan berbeda.**
 
-Kompleksitas ruang menjelaskan bagaimana kebutuhan memori tumbuh. Di sini kita mengukur **ruang tambahan pada saat paling penuh**, di luar masukan yang sudah ada. Memakai ruang yang sama seribu kali tidak sama dengan menyimpan seribu salinan bersamaan.
+Kompleksitas ruang menjelaskan bagaimana kebutuhan memori tumbuh. Ukur **saat paling penuh**, bukan jumlah semua alokasi sepanjang program. Memakai satu kotak seribu kali tidak sama dengan menyimpan seribu kotak bersamaan.
+
+| Apa yang dihitung? | Contoh ketika menyaring kamar hotel |
+| --- | --- |
+| Masukan (*input space*) | Daftar `n` kamar yang sudah tersedia |
+| Ruang kerja (*auxiliary space*) | Variabel untuk menelusuri satu kamar per giliran, termasuk ruang panggilan jika ada |
+| Keluaran (*output space*) | Daftar berisi `k` nomor kamar yang lolos |
+| Ruang total (*total space*) | Semua memori yang hidup bersamaan, tanpa menghitung objek yang sama dua kali |
+
+Di sini **ruang kerja tidak termasuk input dan output**. Filter kamar memakai O(1) ruang kerja, O(k) keluaran, dan O(n + k) ruang total, yaitu O(n) karena `k ≤ n`. Jika orang lain menyebut “ruang tambahan O(n)”, cek apakah hasil ikut dihitung. Sebaliknya, set nama di sesi 2 memang ruang kerja karena fungsi hanya mengembalikan benar atau salah.
+
+**Satu penghitung, satu daftar, atau satu matriks?** Anggap satu angka muat dalam satu slot. Geser `n` dari 3 ke 6. Berapa kali lipat pertumbuhan tiap hasil?
+
+<div data-lab="matrix"></div>
+
+<div data-code-group>
+
+```python
+def jumlah(data):
+    total = 0
+    for nilai in data:
+        total += nilai
+    return total
+
+def salin(data):
+    return data.copy()
+
+def buat_matriks(n):
+    return [[0] * n for _ in range(n)]
+
+data = [2, 4, 6]
+print(jumlah(data))        # 12
+print(salin(data))         # [2, 4, 6]
+matriks = buat_matriks(3)
+matriks[0][0] = 1
+print(matriks)  # [[1, 0, 0], [0, 0, 0], [0, 0, 0]]
+```
+
+```javascript
+function jumlah(data) {
+  let total = 0;
+  for (const nilai of data) total += nilai;
+  return total;
+}
+
+function salin(data) {
+  return data.slice();
+}
+
+function buatMatriks(n) {
+  return Array.from({ length: n }, () => Array(n).fill(0));
+}
+
+const data = [2, 4, 6];
+console.log(jumlah(data)); // 12
+console.log(salin(data)); // [2, 4, 6]
+const matriks = buatMatriks(3);
+matriks[0][0] = 1;
+console.log(matriks); // [[1, 0, 0], [0, 0, 0], [0, 0, 0]]
+```
+
+```typescript
+function jumlah(data: number[]): number {
+  let total = 0;
+  for (const nilai of data) total += nilai;
+  return total;
+}
+
+function salin(data: number[]): number[] {
+  return data.slice();
+}
+
+function buatMatriks(n: number): number[][] {
+  return Array.from({ length: n }, () => Array<number>(n).fill(0));
+}
+
+const data = [2, 4, 6];
+console.log(jumlah(data)); // 12
+console.log(salin(data)); // [2, 4, 6]
+const matriks = buatMatriks(3);
+matriks[0][0] = 1;
+console.log(matriks); // [[1, 0, 0], [0, 0, 0], [0, 0, 0]]
+```
+
+</div>
+
+| Operasi | Waktu | Ruang kerja di luar hasil | Keluaran |
+| --- | --- | --- | --- |
+| Jumlahkan `n` angka | O(n) | O(1) | O(1) |
+| Salin `n` angka | O(n) | O(1) | O(n) |
+| Buat `n` baris berisi `n` angka | O(n²) | O(1) | O(n²) |
+
+Di baris terakhir `n` adalah panjang sisi, bukan jumlah sel. Setiap baris dibuat terpisah dan langsung menjadi bagian hasil. Saat sel kiri atas diubah, hanya sel itu yang menjadi 1. Jangan memakai `[[0] * n] * n` atau `Array(n).fill(Array(n).fill(0))`: semua baris akan menunjuk daftar yang sama.
+
+**Kembali ke log.** Hasil akhirnya hanya satu angka. Apakah kita perlu menahan semua baris sekaligus?
+
+<div data-code-group>
 
 ```python
 from io import StringIO
@@ -196,18 +492,60 @@ with StringIO(contoh) as log:
     print(hitung_error(log))              # 2, baca bertahap
 ```
 
-`StringIO` meniru file kecil di memori supaya contoh bisa langsung dicoba. Untuk file sungguhan gunakan `with open("log.txt", encoding="utf-8") as log:`. Jangan membuat string 5 GB untuk menirukan file besar.
+```javascript
+function* log() {
+  yield "OK";
+  yield "ERROR koneksi";
+  yield "OK";
+  yield "ERROR waktu habis";
+}
+
+function hitungError(baris) {
+  let total = 0;
+  for (const teks of baris) {
+    if (teks.includes("ERROR")) total += 1;
+  }
+  return total;
+}
+
+console.log(hitungError([...log()])); // 2, kumpulkan dahulu
+console.log(hitungError(log()));      // 2, baca bertahap
+```
+
+```typescript
+function* log(): Generator<string> {
+  yield "OK";
+  yield "ERROR koneksi";
+  yield "OK";
+  yield "ERROR waktu habis";
+}
+
+function hitungError(baris: Iterable<string>): number {
+  let total = 0;
+  for (const teks of baris) {
+    if (teks.includes("ERROR")) total += 1;
+  }
+  return total;
+}
+
+console.log(hitungError([...log()])); // 2, kumpulkan dahulu
+console.log(hitungError(log()));      // 2, baca bertahap
+```
+
+</div>
+
+`StringIO` di Python meniru file kecil di memori. Untuk file sungguhan gunakan `with open("log.txt", encoding="utf-8") as log:`. Di JS/TS, generator meniru sumber yang memberi satu baris tiap kali diminta melalui `yield`. `readlines()` dan `[...log()]` justru mengumpulkan semua baris sebelum menghitung.
 
 <div data-lab="memory"></div>
 
 | Cara baca | Waktu untuk N karakter | Ruang tambahan |
 | --- | --- | --- |
-| `readlines()` | O(N) | O(N), seluruh baris disimpan |
+| Kumpulkan dahulu | O(N) | O(N), seluruh baris disimpan |
 | Satu baris per giliran | O(N) | O(L) ditambah buffer tetap, L panjang baris terpanjang |
 
 Jika panjang baris dibatasi, ruang kerja cara kedua bisa disebut O(1) terhadap jumlah baris. Jika seluruh file hanya satu baris panjang, keuntungannya hilang. Pilih pembacaan per blok bila batas memori benar-benar ketat.
 
-**Contoh pertukaran waktu dan memori:** kembali ke gudang. Pencarian linear hanya perlu posisi dan label saat ini, O(1) ruang tambahan. Indeks untuk semua paket butuh O(n) ruang, tetapi mempercepat pencarian berulang. Mari lihat pilihan itu pada kode nyata.
+**Pertukaran waktu dan memori:** pencarian linear hanya perlu posisi dan label saat ini, O(1) ruang kerja. Indeks untuk semua paket butuh O(n) ruang, tetapi mempercepat pencarian berulang. [Cache produk](#bab-04/2) juga memakai memori untuk menghindari permintaan berulang. Batasi kapasitas, tentukan kapan data kedaluwarsa, dan perbarui atau buang salinan saat harga berubah.
 
 ## Sesi 4: Praktik kerja
 
@@ -216,6 +554,8 @@ Bagaimana browser menampilkan folder yang berisi folder lain? Kapan indeks membu
 ### 1.9 Rekursi: siapa yang menunggu siapa?
 
 Bayangkan kamu menyuruh teman menyebut angka 3 lalu meminta teman berikutnya melanjutkan dari 2. Setiap orang menunggu temannya selesai. Orang yang menerima 0 berkata “Selesai!” tanpa memanggil siapa pun.
+
+<div data-code-group>
 
 ```python
 def hitung_mundur(n):
@@ -227,6 +567,34 @@ def hitung_mundur(n):
 
 hitung_mundur(3)
 ```
+
+```javascript
+function hitungMundur(n) {
+  if (n <= 0) {
+    console.log("Selesai!");
+    return;
+  }
+  console.log(n);
+  hitungMundur(n - 1);
+}
+
+hitungMundur(3);
+```
+
+```typescript
+function hitungMundur(n: number): void {
+  if (n <= 0) {
+    console.log("Selesai!");
+    return;
+  }
+  console.log(n);
+  hitungMundur(n - 1);
+}
+
+hitungMundur(3);
+```
+
+</div>
 
 **Rekursi** berarti fungsi memanggil dirinya untuk menyelesaikan versi lebih kecil dari masalah yang sama. Ada dua bagian: kondisi berhenti (*base case*) saat `n <= 0`, dan langkah yang mendekatkan kita ke sana, yaitu `n - 1`. Kalau langkahnya `n + 1`, mulai dari 3 tidak akan pernah mencapai nol.
 
@@ -240,7 +608,91 @@ Kembali:   selesai(3) ← selesai(2) ← selesai(1) ← selesai(0)
 
 Komputer menyimpan panggilan yang belum selesai dalam **call stack**, seperti tumpukan catatan. Yang terakhir masuk selesai dahulu. Untuk `n = 3` ada empat panggilan termasuk nol. Versi ini memakai O(n) waktu dan O(n) ruang panggilan untuk n positif. Untuk hitung mundur biasa, loop lebih sederhana dan hanya memerlukan O(1) ruang tambahan.
 
+<div data-code-group>
+
+```python
+def hitung_iteratif(n):
+    while n > 0:
+        print(n)
+        n -= 1
+    print("Selesai!")
+
+hitung_iteratif(3)
+```
+
+```javascript
+function hitungIteratif(n) {
+  while (n > 0) {
+    console.log(n);
+    n -= 1;
+  }
+  console.log("Selesai!");
+}
+
+hitungIteratif(3);
+```
+
+```typescript
+function hitungIteratif(n: number): void {
+  while (n > 0) {
+    console.log(n);
+    n -= 1;
+  }
+  console.log("Selesai!");
+}
+
+hitungIteratif(3);
+```
+
+</div>
+
+Keduanya mencetak `3, 2, 1, Selesai!`. Untuk bilangan bulat positif `n`, keduanya melakukan O(n) langkah jika satu cetakan dianggap satu operasi. Loop mengganti nilai di tempat, sedangkan rekursi menyimpan pekerjaan yang belum selesai. Meski punya kondisi berhenti, rekursi yang terlalu dalam bisa memicu `RecursionError` di Python atau *stack overflow* di JS/TS.
+
+**Bagaimana jika ada pekerjaan saat kembali?** Untuk bilangan bulat nonnegatif, `0! = 1` dan `n! = n × (n - 1)!` jika `n > 0`. Mulai dengan angka kecil: `5!` menunggu `4!` sampai akhirnya mencapai `0!`. Saat kembali, hasilnya berturut-turut `1, 1, 2, 6, 24, 120`.
+
+<div data-code-group>
+
+```python
+def faktorial(n):
+    if n < 0:
+        raise ValueError("n harus nonnegatif")
+    if n == 0:
+        return 1
+    return n * faktorial(n - 1)
+
+print(faktorial(0))  # 1
+print(faktorial(5))  # 120
+```
+
+```javascript
+function faktorial(n) {
+  if (n < 0) throw new RangeError("n harus nonnegatif");
+  if (n === 0) return 1;
+  return n * faktorial(n - 1);
+}
+
+console.log(faktorial(0)); // 1
+console.log(faktorial(5)); // 120
+```
+
+```typescript
+function faktorial(n: number): number {
+  if (n < 0) throw new RangeError("n harus nonnegatif");
+  if (n === 0) return 1;
+  return n * faktorial(n - 1);
+}
+
+console.log(faktorial(0)); // 1
+console.log(faktorial(5)); // 120
+```
+
+</div>
+
+**Dari JS/TS ke Python:** `return` mengirim nilai ke pemanggil, sedangkan `print` seperti `console.log` hanya menampilkan nilai. Contoh faktorial ini untuk bilangan bulat kecil. Berbeda dari `int` Python, `number` di JS/TS tidak menjamin ketepatan semua bilangan bulat besar.
+
 **Kapan rekursi terasa alami?** Saat membuka penjelajah file seperti di VS Code, isi sebuah folder bisa berupa file atau folder lagi. Kita tidak tahu kedalamannya di awal. Dalam model ini nama file ditulis sebagai teks dan folder sebagai daftar.
+
+<div data-code-group>
 
 ```python
 def hitung_file(item):
@@ -255,11 +707,55 @@ proyek = ["main.js", ["logo.svg", "ikon.svg"], []]
 print(hitung_file(proyek))  # 3
 ```
 
+```javascript
+function hitungFile(item) {
+  if (typeof item === "string") return 1;
+  let total = 0;
+  for (const anak of item) total += hitungFile(anak);
+  return total;
+}
+
+const proyek = ["main.js", ["logo.svg", "ikon.svg"], []];
+console.log(hitungFile(proyek)); // 3
+```
+
+```typescript
+type Item = string | Item[];
+
+function hitungFile(item: Item): number {
+  if (typeof item === "string") return 1;
+  let total = 0;
+  for (const anak of item) total += hitungFile(anak);
+  return total;
+}
+
+const proyek: Item[] = ["main.js", ["logo.svg", "ikon.svg"], []];
+console.log(hitungFile(proyek)); // 3
+```
+
+</div>
+
 Folder dalam mengembalikan 2. Folder kosong tidak masuk loop, jadi mengembalikan 0. Folder utama menjumlahkan `1 + 2 + 0`. Setiap item dikunjungi sekali, waktu O(jumlah item), ruang panggilan mengikuti kedalaman. Pola yang sama muncul pada komentar bersarang dan komponen menu React. Untuk hierarki sangat dalam, gunakan [stack eksplisit](05-stack.md) agar tidak melewati batas rekursi Python.
 
 ### 1.10 Bedah kasus: dashboard React dan dokumen AI
 
-**Dashboard React.** Komponen tabel menerima dua daftar dari API. Sebelum menampilkan baris, kita ingin memasangkan transaksi dengan profil pengguna. Jalankan contoh JavaScript ini di konsol browser atau Node.js.
+**Dashboard React.** Komponen tabel menerima dua daftar dari API. Sebelum menampilkan baris, kita ingin memasangkan transaksi dengan profil pengguna. Langkah ini bisa terjadi di browser (JS/TS) atau di layanan Python sebelum data dikirim.
+
+<div data-code-group>
+
+```python
+users = [{"id": 1, "name": "Ayu"}, {"id": 2, "name": "Bima"}]
+transactions = [{"userId": 2}, {"userId": 1}, {"userId": 9}]
+
+scan = []
+for t in transactions:
+    user = next((u for u in users if u["id"] == t["userId"]), None)
+    scan.append({**t, "user": user})
+
+by_id = {u["id"]: u for u in users}
+indexed = [{**t, "user": by_id.get(t["userId"])} for t in transactions]
+print(scan, indexed)
+```
 
 ```javascript
 const users = [{ id: 1, name: "Ayu" }, { id: 2, name: "Bima" }];
@@ -277,7 +773,26 @@ const indexed = transactions.map(t => ({
 console.log(scan, indexed);
 ```
 
-`map` menghasilkan satu baris per transaksi. Pada versi pertama, `find` mulai dari depan untuk **setiap** transaksi. Bima memerlukan dua pemeriksaan, Ayu satu, ID 9 dua karena tidak ada. Total lima. Pada versi kedua, kita membuat buku indeks sekali lalu membaca berdasarkan ID. Keduanya menghasilkan Bima, Ayu, lalu `undefined` untuk profil yang belum tersedia.
+```typescript
+type User = { id: number; name: string };
+const users: User[] = [{ id: 1, name: "Ayu" }, { id: 2, name: "Bima" }];
+const transactions = [{ userId: 2 }, { userId: 1 }, { userId: 9 }];
+
+const scan = transactions.map(t => ({
+  ...t, user: users.find(u => u.id === t.userId)
+}));
+
+const byId = new Map(users.map(u => [u.id, u]));
+const indexed = transactions.map(t => ({
+  ...t, user: byId.get(t.userId)
+}));
+
+console.log(scan, indexed);
+```
+
+</div>
+
+Ada satu baris per transaksi. Pada versi pertama, `find` atau `next` dengan generator mulai dari depan untuk **setiap** transaksi. Bima memerlukan dua pemeriksaan, Ayu satu, ID 9 dua karena tidak ada. Total lima. Pada versi kedua, kita membuat buku indeks sekali lalu membaca berdasarkan ID. Keduanya menghasilkan Bima, Ayu, lalu profil kosong (`None` di Python, `undefined` di JS/TS).
 
 | Untuk n transaksi dan m pengguna | Cari berulang | Indeks sekali |
 | --- | --- | --- |
@@ -287,7 +802,7 @@ console.log(scan, indexed);
 
 Itu bukan jaminan aplikasi 5.000 kali lebih cepat. Membuat map, mengambil data lewat jaringan, dan menggambar tabel memiliki biaya berbeda. Di React, jika daftar pengguna tetap tetapi komponen sering dirender ulang, ukur dulu biaya membangun ulang indeks. Pertimbangkan menyimpan hasilnya sampai data pengguna berubah.
 
-**Periksa aturan data.** `find` mengambil kemunculan pertama, sementara `Map` di atas menyimpan yang terakhir bila ID kembar. Pastikan ID unik atau tentukan aturan penanganan duplikat. Di Python, padanan indeks ini adalah `dict`, dibahas di [bab 07](07-hashing.md).
+**Periksa aturan data.** Pencarian mengambil kemunculan pertama, sementara `Map` dan `dict` di atas menyimpan yang terakhir bila ID kembar. Pastikan ID unik atau tentukan aturan penanganan duplikat. Lihat [Bab 07](07-hashing.md).
 
 **Aplikasi AI.** Kamu perlu mengubah 10.000 potongan dokumen menjadi embedding, yaitu deretan angka yang mewakili isi teks. Kalau layanan menerima hingga 100 potongan per permintaan, kamu bisa membaca, mengirim, lalu menyimpan hasil per kelompok. Jangan menunggu seluruh koleksi masuk RAM.
 
@@ -305,6 +820,8 @@ Sekarang buktikan pilihanmu. Kamu akan mengukur biaya membuat indeks, menguji ap
 ### 1.11 Benchmark: hitung biaya yang benar
 
 **Benchmark** adalah percobaan membandingkan kinerja dengan beban yang jelas. Tebak dahulu siapa yang menang untuk satu pertanyaan. Lalu coba lagi untuk seribu pertanyaan pada daftar yang sama. Kode ini bisa dijalankan sendiri.
+
+<div data-code-group>
 
 ```python
 from statistics import median
@@ -338,7 +855,77 @@ for kali in [1, 1_000]:
     print(f"{kali} pencarian: scan {scan:.4f} ms, indeks {dengan_indeks:.4f} ms")
 ```
 
-`range(1_000)` menghasilkan nomor 0 sampai 999. Target -1 memaksa pencarian linear membaca semuanya. `assert` menghentikan percobaan jika jawaban berbeda. `repeat` menjalankan lima putaran pengukuran; `median` mengambil nilai tengah. Waktu dikali seribu agar menjadi milidetik. Angka yang lebih kecil berarti lebih cepat untuk beban tersebut.
+```javascript
+const paket = Array.from({ length: 1_000 }, (_, i) => i);
+const target = -1;
+
+function cari() {
+  for (const [posisi, nomor] of paket.entries()) {
+    if (nomor === target) return posisi;
+  }
+  return null;
+}
+
+const buatIndeks = () => new Map(paket.map((nomor, i) => [nomor, i]));
+const rak = buatIndeks();
+const cek = () => rak.get(target) ?? null;
+
+function ukur(fungsi, kali) {
+  const waktu = [];
+  for (let putaran = 0; putaran < 5; putaran++) {
+    const awal = performance.now();
+    for (let i = 0; i < kali; i++) fungsi();
+    waktu.push(performance.now() - awal);
+  }
+  return waktu.sort((a, b) => a - b)[2];
+}
+
+if (cari() !== cek()) throw new Error("Hasil berbeda");
+const bangun = ukur(buatIndeks, 1);
+for (const kali of [1, 1_000]) {
+  const scan = ukur(cari, kali);
+  const indeks = bangun + ukur(cek, kali);
+  console.log(`${kali} pencarian: scan ${scan.toFixed(4)} ms, indeks ${indeks.toFixed(4)} ms`);
+}
+```
+
+```typescript
+const paket = Array.from({ length: 1_000 }, (_, i) => i);
+const target = -1;
+
+function cari(): number | null {
+  for (const [posisi, nomor] of paket.entries()) {
+    if (nomor === target) return posisi;
+  }
+  return null;
+}
+
+const buatIndeks = () => new Map(paket.map((nomor, i) => [nomor, i]));
+const rak = buatIndeks();
+const cek = () => rak.get(target) ?? null;
+
+function ukur(fungsi: () => unknown, kali: number): number {
+  const waktu: number[] = [];
+  for (let putaran = 0; putaran < 5; putaran++) {
+    const awal = performance.now();
+    for (let i = 0; i < kali; i++) fungsi();
+    waktu.push(performance.now() - awal);
+  }
+  return waktu.sort((a, b) => a - b)[2];
+}
+
+if (cari() !== cek()) throw new Error("Hasil berbeda");
+const bangun = ukur(buatIndeks, 1);
+for (const kali of [1, 1_000]) {
+  const scan = ukur(cari, kali);
+  const indeks = bangun + ukur(cek, kali);
+  console.log(`${kali} pencarian: scan ${scan.toFixed(4)} ms, indeks ${indeks.toFixed(4)} ms`);
+}
+```
+
+</div>
+
+Paket bernomor 0 sampai 999. Target -1 memaksa pencarian linear membaca semuanya. Sebelum mengukur, bandingkan kedua jawaban. Ambil **median**, nilai tengah dari lima putaran. Python memakai `timeit.repeat` dalam detik lalu mengalikannya dengan seribu. `performance.now()` di JS/TS sudah memakai milidetik. Hasil `0.0000` bisa berarti durasinya di bawah resolusi pengukuran, bukan tanpa pekerjaan. Bandingkan kedua strategi dalam lingkungan yang sama, bukan angka antarbahasa.
 
 1. Ganti `1_000` pada ukuran daftar menjadi `10` lalu `10_000`. Biarkan jumlah pencarian tetap. Bagaimana biaya scan berubah?
 2. Ganti target menjadi `0`. Sekarang scan selalu berhenti di depan. Apakah membangun indeks masih menguntungkan?
@@ -375,7 +962,7 @@ Tidak selalu. Jika semua baris bertanda ERROR, daftar menyimpan seluruh isi file
 
 </details>
 
-**Tantangan 4.** Pindahkan `print(n)` pada hitung mundur ke bawah pemanggilan rekursif. Apa yang tercetak untuk 3?
+**Tantangan 4.** Pindahkan `print(n)` atau `console.log(n)` pada hitung mundur ke bawah pemanggilan rekursif. Apa yang tercetak untuk 3?
 
 <details>
 <summary>Telusuri arah kembali</summary>
