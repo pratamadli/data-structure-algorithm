@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CodeAMPP | Voice-over</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: auto; max-width: 800px; padding: 36px 18px; background: #f5f3ee; color: #182e31; font: 16px/1.55 system-ui }
+  header { border-top: 5px solid #087660; padding-top: 18px }
+  strong, a { color: #006451 }
+  h1 { font-size: clamp(24px, 5vw, 36px); line-height: 1.15; margin: 12px 0 }
+  section { padding: 20px; margin: 18px 0; border-radius: 16px; background: white; border: 1px solid #d8dfda }
+  h2 { font-size: 18px; margin: 0 0 10px }
+  textarea { width: 100%; resize: vertical; color: inherit; font: inherit; padding: 12px; border-radius: 8px; background: #f6f9f8; border: 1px solid #ccd7d3 }
+  footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 10px }
+  button { font: inherit; font-weight: 600; padding: 8px 16px; color: white; background: #006451; border: 0; border-radius: 8px; cursor: pointer }
+  input { accent-color: #006451; width: 18px; height: 18px; vertical-align: middle }
+  section:has(:checked) { border-color: #087660 }
+</style>
+<main>
+  <header>
+    <strong>CodeAMPP / DSA Made Simple</strong>
+    <h1>Voice-over Bahasa Indonesia</h1>
+    <p>Di <a href="https://aistudio.google.com/" target="_blank" rel="noreferrer">Google AI Studio</a>,
+      pilih fitur text-to-speech dengan satu pembicara. Tes pelafalan istilah teknis,
+      lalu gunakan suara dan gaya yang sama untuk semua potongan.</p>
+    <p>Salin gaya dan narasi ke kolom terpisah. Unduh satu audio per potongan sesuai nama
+      yang tertera, lalu unggah kembali di chat. Halaman ini tidak mengirim data atau membuat audio.</p>
+  </header>
+  <section>
+    <h2>Style instructions</h2>
+    <textarea aria-label="Style instructions" rows="4">Speak in natural conversational Indonesian as a friendly tutor explaining programming to a beginner. Keep a steady pace, articulate technical terms clearly, and pause briefly after definitions and questions. Read only the supplied text.</textarea>
+    <footer><button>Salin gaya</button></footer>
+  </section>
+  <p role="status"></p>
+  <div id="clips"></div>
+</main>
+<template>
+  <section>
+    <h2></h2>
+    <textarea rows="6"></textarea>
+    <footer><button>Salin narasi</button><label><input type="checkbox"> Sudah diunduh</label></footer>
+  </section>
+</template>
+<script>
+  const episode = /*EPISODE*/null
+  const clips = document.querySelector('#clips')
+  const statusLine = document.querySelector('[role=status]')
+  const segments = episode?.segments ?? [{ name: 'Tes suara', clips: [{ id: 'VO-01', text: '' }] }]
+  if (episode) document.querySelector('h1').textContent = `${episode.id} / ${episode.title}`
+  for (const segment of segments) {
+    for (const { id, text } of segment.clips) {
+      const card = document.querySelector('template').content.cloneNode(true)
+      const title = `${id}.wav / ${segment.name}`
+      card.querySelector('h2').textContent = title
+      const area = card.querySelector('textarea')
+      area.setAttribute('aria-label', title)
+      area.value = text
+      area.readOnly = Boolean(episode)
+      area.placeholder = 'Tempel narasi untuk mencoba suara. Paket episode akan terisi otomatis saat skill dijalankan.'
+      clips.append(card)
+    }
+  }
+  function progress() {
+    statusLine.textContent = `${clips.querySelectorAll(':checked').length} dari ${clips.children.length} audio diunduh (centang manual selama halaman terbuka).`
+  }
+  progress()
+  clips.addEventListener('change', progress)
+  for (const button of document.querySelectorAll('button')) {
+    const area = button.closest('section').querySelector('textarea')
+    const label = button.textContent
+    button.onclick = async () => {
+      if (!area.value.trim()) return area.focus()
+      try {
+        await navigator.clipboard.writeText(area.value)
+        button.textContent = 'Tersalin'
+      } catch {
+        area.select()
+        button.textContent = 'Salin manual: Cmd/Ctrl+C'
+      }
+      setTimeout(() => { button.textContent = label }, 2200)
+    }
+  }
+</script>
+</html>

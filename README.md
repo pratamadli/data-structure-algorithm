@@ -30,6 +30,28 @@ Jalankan `node --test` untuk memeriksa struktur grup, navigasi Heap, dan kesesua
 
 </details>
 
+## Produksi video CodeAMPP
+
+Di Copilot Chat, gunakan [skill video-dsa](.github/skills/video-dsa/SKILL.md) dengan `/video-dsa 001` (ganti nomor sesuai naskah). Periksa **Chat: Open Customizations → Skills** jika belum muncul. Skill menyiapkan paket suara dari [naskah episode](materi/videos/), lalu menunggu rekaman. [Template voice-tts.html](video/voice-tts.html) bisa dibuka langsung untuk tes; versi yang sudah terisi disimpan per episode.
+
+1. Salin gaya dan narasi secara terpisah ke Google AI Studio. Unduh satu file per potongan, misalnya `VO-01.wav`, lalu unggah kembali di chat dengan `/video-dsa lanjut 001`. Tidak perlu API key di proyek.
+2. Skill menyusun animasi React berdasarkan naskah dan durasi rekaman. Tinjau preview, terutama timing subtitle Inggris yang awalnya berupa perkiraan. Setelah disetujui, skill merender MP4 1080p 30 fps dan memeriksa hasilnya.
+
+Untuk menjalankan alat secara manual dari root (Node 24):
+
+```sh
+node video/produce.js vo 001
+# Simpan rekaman di video/work/001/audio/ sesuai nama pada halaman VO.
+npm ci --prefix video
+node video/produce.js sync 001
+# Buat video/scenes/001.jsx sesuai kontrak skill, lalu periksa frame dan preview.
+node video/produce.js still 001 0
+node video/produce.js preview 001
+node video/produce.js render 001
+```
+
+Dependensi video terpisah dari web. Render pertama membutuhkan browser Remotion. Cadangkan `video/work/NNN/` (checkpoint, audio, timeline, subtitle dan hasil render) karena folder ini tidak ikut Git.
+
 ## Audit 18 bab
 
 **Inti** berarti sering dipakai langsung. **Kontekstual** berarti pelajari saat masalahnya muncul. **Pendalaman** berarti cukup kenali dulu. Kolom terakhir bukan daftar materi yang salah, melainkan hal yang kurang sepadan dengan waktu belajar awal.
