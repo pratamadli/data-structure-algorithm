@@ -13,6 +13,8 @@ npm run dev
 
 Buka alamat lokal yang tercetak di terminal. Setelah instalasi, materi, font, dan simulasi tidak membutuhkan internet. Progres disimpan di browser untuk alamat tersebut, bukan di akun. Untuk versi statis, jalankan `npm run build` lalu `npm run preview`. Contoh Python 3.10+ bisa disalin dan dijalankan sendiri, tanpa paket tambahan.
 
+Untuk memantau kunjungan dan performa, aktifkan **Web Analytics** dan **Speed Insights** di dasbor proyek Vercel lalu deploy ulang. Pada build produksi, setiap sesi memakai rute tersendiri, misalnya `#bab-02/2` tampil sebagai `/bab-02/2`. `npm run dev` tidak memuat kedua layanan ini.
+
 ## Memilih bahasa contoh kode
 
 Pilih **Python** (bawaan), **JavaScript**, atau **TypeScript** di bagian atas halaman. Pilihan tersimpan di browser. Coba contoh pencarian paket di [Bab 01, bagian 1.3](materi/01-dasar.md). Tab di atas kode hanya mengganti bahasa contoh itu, tanpa mengubah pilihan utama. Tombol **Salin** mengambil kode yang sedang tampil.

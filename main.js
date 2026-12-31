@@ -1,6 +1,8 @@
 import '@fontsource-variable/dm-sans'
 import 'highlight.js/styles/github-dark.css'
 import './style.css'
+import { inject, pageview } from '@vercel/analytics'
+import { injectSpeedInsights } from '@vercel/speed-insights'
 import { marked } from 'marked'
 import guide from './README.md?raw'
 import { icon } from './icons.js'
@@ -41,6 +43,11 @@ const basics = lessons[0]
 const completed = new Set(JSON.parse(localStorage.getItem('dsa-completed') ?? '[]'))
 const mobile = matchMedia('(max-width: 820px)')
 let current
+let lastPage
+
+// Hash navigation needs an explicit route for each lesson.
+if (import.meta.env.PROD) inject({ disableAutoTrack: true })
+const speedInsights = import.meta.env.PROD ? injectSpeedInsights() : null
 
 $$('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon))
 
@@ -140,7 +147,8 @@ function render() {
   const sessionIndex = Math.max(0, sessions.findIndex((_, i) => sessionLink(current.id, i) === `#${route}`))
   const session = sessions[sessionIndex]
   const md = session ? session.md : current.md
-  if (current !== handbook) localStorage.setItem('dsa-last', sessionLink(current.id, sessionIndex).slice(1))
+  const page = sessionLink(current.id, sessionIndex).slice(1)
+  if (current !== handbook) localStorage.setItem('dsa-last', page)
   $('#crumb').textContent = current.name
   $('#contents').innerHTML = icon('List') + (session ? 'Isi sesi' : 'Isi bab')
   $('#actions').hidden = current === handbook || sessionIndex < sessions.length - 1
@@ -182,6 +190,12 @@ function render() {
   $('#chapters [aria-current]')?.scrollIntoView({ block: 'nearest' })
   window.scrollTo(0, 0)
   $('main').focus({ preventScroll: true })
+  if (import.meta.env.PROD && page !== lastPage) {
+    const path = `/${page}`
+    speedInsights?.setRoute(path)
+    pageview({ path })
+    lastPage = page
+  }
 }
 
 setTheme(localStorage.getItem('dsa-theme') === 'dark')
